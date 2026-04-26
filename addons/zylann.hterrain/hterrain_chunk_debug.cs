@@ -1,34 +1,122 @@
 using Godot;
-using System;
 
-public partial class util_gd_____var__debug_cube___HT_DirectMeshInstance___null_var__aabb____AABB___var__parent_transform____Transform3D_____func__init_p_parent__Node3D__p_cell_x__int__p_cell_y__int__p_material__Material_____void___super_p_parent__p_cell_x__p_cell_y__p_material____var_wirecube___Mesh__if_not_p_parent_has_meta__debug_wirecube_mesh______wirecube___HT_Util_create_wirecube_mesh_____var_mat____StandardMaterial3D_new_____mat_shading_mode___BaseMaterial3D_SHADING_MODE_UNSHADED___wirecube_surface_set_material_0__mat______Cache_the_debug_cube_in_the_parent_node_to_avoid_re_creating_each_time___p_parent_set_meta__debug_wirecube_mesh___wirecube___else____wirecube___p_parent_get_meta__debug_wirecube_mesh______debug_cube___HT_DirectMeshInstance_new_____debug_cube_set_mesh_wirecube____debug_cube_set_world_p_parent_get_world_3d______func_enter_world_world__World3D_____void___super_world____debug_cube_enter_world_world____func_exit_world______void___super_____debug_cube_exit_world_____func_parent_transform_changed_parent_transform__Transform3D_____void___super_parent_transform____parent_transform___parent_transform___debug_cube_set_transform__compute_aabb______func_set_visible_visible__bool_____void___super_visible____debug_cube_set_visible_visible____func_set_aabb_aabb__AABB_____void___super_aabb____aabb_position_y____0_2_randf_____aabb___aabb___debug_cube_set_transform__compute_aabb______func__compute_aabb______Transform3D___var_pos___Vector3_cell_origin_x__0__cell_origin_y___return__parent_transform___Transform3D_Basis___scaled__aabb_size___pos____aabb : Node3D
+/// <summary>
+/// Debug version of HTerrainChunk that renders a wireframe AABB cube for visual debugging.
+/// </summary>
+[Tool]
+public partial class HTerrainChunkDebug : HTerrainChunk
 {
-    public void _init(p_parent: Node3D, p_cell_x: int, p_cell_y: int, p_material: Material)
+    // HT_DirectMeshInstance equivalent – we use a raw RID approach for simplicity.
+    private Rid _debugMeshInstance;
+    private Aabb _aabb = new Aabb();
+    private Transform3D _parentTransform = Transform3D.Identity;
+
+    private const string DebugWirecubeMetaKey = "debug_wirecube_mesh";
+
+    public HTerrainChunkDebug(Node3D pParent, int pCellX, int pCellY, Material pMaterial)
+        : base(pParent, pCellX, pCellY, pMaterial)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        // Retrieve or create the shared wireframe cube mesh
+        Mesh wirecube;
+        if (!pParent.HasMeta(DebugWirecubeMetaKey))
+        {
+            wirecube = CreateWirecubeMesh();
+            var mat = new StandardMaterial3D();
+            mat.ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded;
+            wirecube.SurfaceSetMaterial(0, mat);
+            pParent.SetMeta(DebugWirecubeMetaKey, wirecube);
+        }
+        else
+        {
+            wirecube = (Mesh)pParent.GetMeta(DebugWirecubeMetaKey);
+        }
+
+        // Create a standalone mesh instance for the debug cube
+        _debugMeshInstance = RenderingServer.Singleton.InstanceCreate();
+        RenderingServer.Singleton.InstanceSetBase(_debugMeshInstance, wirecube.GetRid());
+
+        var world = pParent.GetWorld3D();
+        if (world != null)
+        {
+            RenderingServer.Singleton.InstanceSetScenario(_debugMeshInstance, world.GetScenario());
+        }
     }
-    public void enter_world(world: World3D)
+
+    protected override void Dispose(bool disposing)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        if (_debugMeshInstance.IsValid)
+        {
+            RenderingServer.Singleton.FreeRid(_debugMeshInstance);
+            _debugMeshInstance = default;
+        }
+        base.Dispose(disposing);
     }
-    public void exit_world()
+
+    public override void EnterWorld(World3D world)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        base.EnterWorld(world);
+        RenderingServer.Singleton.InstanceSetScenario(_debugMeshInstance, world.GetScenario());
     }
-    public void parent_transform_changed(parent_transform: Transform3D)
+
+    public override void ExitWorld()
     {
-        /* TODO: Translate logic from GDScript to C# */
+        base.ExitWorld();
+        RenderingServer.Singleton.InstanceSetScenario(_debugMeshInstance, new Rid());
     }
-    public void set_visible(visible: bool)
+
+    public override void ParentTransformChanged(Transform3D parentTransform)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        base.ParentTransformChanged(parentTransform);
+        _parentTransform = parentTransform;
+        RenderingServer.Singleton.InstanceSetTransform(_debugMeshInstance, ComputeAabbTransform());
     }
-    public void set_aabb(aabb: AABB)
+
+    public override void SetVisible(bool visible)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        base.SetVisible(visible);
+        RenderingServer.Singleton.InstanceSetVisible(_debugMeshInstance, visible);
     }
-    public void _compute_aabb()
+
+    public override void SetAabb(Aabb aabb)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        base.SetAabb(aabb);
+        _aabb = aabb;
+        RenderingServer.Singleton.InstanceSetTransform(_debugMeshInstance, ComputeAabbTransform());
+    }
+
+    private Transform3D ComputeAabbTransform()
+    {
+        var pos = new Vector3(CellOriginX, 0, CellOriginY);
+        return _parentTransform * new Transform3D(new Basis(Quaternion.Identity).Scaled(_aabb.Size), pos + _aabb.Position);
+    }
+
+    // Creates a simple wireframe unit cube using an ArrayMesh with line primitives
+    private static ArrayMesh CreateWirecubeMesh()
+    {
+        var verts = new Vector3[]
+        {
+            new(0,0,0), new(1,0,0), new(1,0,1), new(0,0,1),
+            new(0,1,0), new(1,1,0), new(1,1,1), new(0,1,1)
+        };
+
+        var indices = new int[]
+        {
+            0,1, 1,2, 2,3, 3,0,  // bottom
+            4,5, 5,6, 6,7, 7,4,  // top
+            0,4, 1,5, 2,6, 3,7   // sides
+        };
+
+        var posArr = new Godot.Collections.Array();
+        posArr.Resize((int)Mesh.ArrayType.Max);
+
+        var positions = new Vector3[indices.Length];
+        for (int i = 0; i < indices.Length; i++)
+            positions[i] = verts[indices[i]];
+
+        posArr[(int)Mesh.ArrayType.Vertex] = positions;
+
+        var mesh = new ArrayMesh();
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Lines, posArr);
+        return mesh;
     }
 }

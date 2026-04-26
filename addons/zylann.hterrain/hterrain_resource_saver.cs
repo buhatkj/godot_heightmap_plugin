@@ -1,18 +1,29 @@
 using Godot;
-using System;
 
-public partial class HTerrainDataSaver : Node3D
+/// <summary>
+/// Registers HTerrainData as a saveable Godot resource type via the ResourceFormatSaver API.
+/// </summary>
+[Tool]
+public partial class HTerrainDataSaver : ResourceFormatSaver
 {
-    public void _get_recognized_extensions(res: Resource)
+    public override string[] _GetRecognizedExtensions(Resource res)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        if (res is HTerrainData)
+            return new[] { HTerrainData.MetaExtension };
+        return System.Array.Empty<string>();
     }
-    public void _recognize(res: Resource)
+
+    public override bool _Recognize(Resource res)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        return res is HTerrainData;
     }
-    public void _save(resource: Resource, path: String, flags: int)
+
+    public override Error _Save(Resource resource, string path, uint flags)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        if (resource is HTerrainData data)
+        {
+            return data.SaveData(path.GetBaseDir()) ? Error.Ok : Error.Failed;
+        }
+        return Error.Failed;
     }
 }

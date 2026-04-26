@@ -1,74 +1,215 @@
 using Godot;
-using System;
+using Godot.Collections;
 
-public partial class 36895_func_set_texture_array_null_ground_texture_type__int_____void___set_texture_array_ground_texture_type__null____func_get_mode______int___return__mode___func_set_mode_mode__int_____void_____This_effectively_clears_slots___mode___mode__clear_____func_clear______void___match__mode____MODE_TEXTURES_____for_type_in_TYPE_COUNT_______textures_type_________MODE_TEXTURE_ARRAYS_____for_type_in_TYPE_COUNT_______textures_type_____null__________assert_false___emit_changed_____func_insert_slot_i__int_____int___assert__mode____MODE_TEXTURES___if_i_____1____i___get_texture_count____for_type_in_TYPE_COUNT_____textures_type__insert_i__null___emit_changed____return_i___func_remove_slot_i__int_____void___assert__mode____MODE_TEXTURES___if_i_____1____i___get_slots_count_____1__for_type_in_TYPE_COUNT_____textures_type__remove_at_i___emit_changed_____func_has_any_textures______bool___for_type_in_len__textures_____var_texs____textures_type____for_i_in_len_texs______if_texs_i_____null______return_true__return_false____func_set_textures_textures__Array______textures___textures_____Cannot_type_hint_because_it_would_cause_circular_dependency__func_migrate_from_1_4_terrain_____var_textures_________for_type_in_TYPE_COUNT_____textures_append__________if_terrain_is_using_texture_array_______for_type_in_TYPE_COUNT______var_tex___TextureArray___terrain_get_ground_texture_array_type______textures_type_____tex______mode___MODE_TEXTURE_ARRAYS_______else_____for_index_in_terrain_get_max_ground_texture_slot_count________for_type_in_TYPE_COUNT_______var_tex___Texture___terrain_get_ground_texture_type__index_______textures_type_ : Node3D
+/// <summary>
+/// Stores the set of ground textures (or texture arrays) used by an HTerrain node.
+/// </summary>
+[Tool]
+public partial class HTerrainTextureSet : Resource
 {
-    public void _get_property_list()
+    // ── Modes ──────────────────────────────────────────────────────────────────
+    public const int ModeTextures      = 0;
+    public const int ModeTextureArrays = 1;
+    public const int ModeCount         = 2;
+
+    // ── Source texture types ───────────────────────────────────────────────────
+    public const int SrcTypeAlbedo    = 0;
+    public const int SrcTypeBump      = 1;
+    public const int SrcTypeNormal    = 2;
+    public const int SrcTypeRoughness = 3;
+    public const int SrcTypeCount     = 4;
+
+    // ── Ground texture types ───────────────────────────────────────────────────
+    public const int TypeAlbedoBump      = 0;
+    public const int TypeNormalRoughness = 1;
+    public const int TypeCount           = 2;
+
+    private static readonly string[] _modeNames         = { "Textures", "TextureArrays" };
+    private static readonly string[] _textureTypeNames  = { "albedo_bump", "normal_roughness" };
+    private static readonly string[] _srcTypeNames      = { "albedo", "bump", "normal", "roughness" };
+    private static readonly string[] _srcDefaultColors  = { "#ff000000", "#ff888888", "#ff8888ff", "#ffffffff" };
+    private static readonly int[][] _typeToSrcTypes     = { new[] { SrcTypeAlbedo, SrcTypeBump }, new[] { SrcTypeNormal, SrcTypeRoughness } };
+
+    // State
+    private int _mode = ModeTextures;
+    // [type][slot] => Texture2D or TextureLayered
+    private Godot.Collections.Array<Godot.Collections.Array> _textures = new()
     {
-        /* TODO: Translate logic from GDScript to C# */
+        new Godot.Collections.Array(),
+        new Godot.Collections.Array()
+    };
+
+    // ── Static helpers ─────────────────────────────────────────────────────────
+    public static string GetTextureTypeName(int tt)       => _textureTypeNames[tt];
+    public static string GetSourceTextureTypeName(int tt) => _srcTypeNames[tt];
+    public static string GetSourceTextureDefaultColorCode(int tt) => _srcDefaultColors[tt];
+    public static string GetImportModeName(int mode)      => _modeNames[mode];
+    public static int[]  GetSrcTypesFromType(int t)       => _typeToSrcTypes[t];
+
+    public static int GetMaxSlotsForMode(int mode)
+    {
+        return mode switch
+        {
+            ModeTextures      => 4,
+            ModeTextureArrays => 16,
+            _                 => 0
+        };
     }
-    public void _get(key: StringName)
+
+    // ── Godot property serialisation ───────────────────────────────────────────
+    public override Godot.Collections.Array<Godot.Collections.Dictionary> _GetPropertyList()
     {
-        /* TODO: Translate logic from GDScript to C# */
+        return new Godot.Collections.Array<Godot.Collections.Dictionary>
+        {
+            new() { { "name", "mode" },     { "type", (int)Variant.Type.Int },   { "usage", (int)PropertyUsageFlags.Storage } },
+            new() { { "name", "textures" }, { "type", (int)Variant.Type.Array }, { "usage", (int)PropertyUsageFlags.Storage } }
+        };
     }
-    public void _set(key: StringName, value)
+
+    public override Variant _Get(StringName key)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        if (key == "mode")     return _mode;
+        if (key == "textures") return _textures;
+        return default;
     }
-    public void get_slots_count()
+
+    public override bool _Set(StringName key, Variant value)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        if (key == "mode")     { _mode = value.As<int>(); return true; }
+        if (key == "textures") { _textures = value.As<Godot.Collections.Array<Godot.Collections.Array>>(); return true; }
+        return false;
     }
-    public void get_texture_count()
+
+    // ── API ────────────────────────────────────────────────────────────────────
+    public int GetSlotsCount()
     {
-        /* TODO: Translate logic from GDScript to C# */
+        if (_mode == ModeTextures)
+            return GetTextureCount();
+
+        if (_mode == ModeTextureArrays)
+        {
+            var texArray = _textures[TypeAlbedoBump].Count > 0
+                ? _textures[TypeAlbedoBump][0].As<TextureLayered>()
+                : null;
+            if (texArray == null)
+            {
+                texArray = _textures[TypeNormalRoughness].Count > 0
+                    ? _textures[TypeNormalRoughness][0].As<TextureLayered>()
+                    : null;
+            }
+            return texArray?.GetLayers() ?? 0;
+        }
+
+        GD.PushError("Unknown HTerrainTextureSet mode");
+        return 0;
     }
-    public void get_texture(slot_index: int, ground_texture_type: int)
+
+    public int GetTextureCount() => _textures[TypeAlbedoBump].Count;
+
+    public Texture2D GetTexture(int slotIndex, int groundTextureType)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        if (_mode == ModeTextureArrays) return null;
+        if (_mode == ModeTextures)
+        {
+            var texs = _textures[groundTextureType];
+            if (slotIndex >= texs.Count) return null;
+            return texs[slotIndex].As<Texture2D>();
+        }
+        GD.PushError("Unknown HTerrainTextureSet mode");
+        return null;
     }
-    public void set_texture(slot_index: int, ground_texture_type: int, texture: Texture2D)
+
+    public void SetTexture(int slotIndex, int groundTextureType, Texture2D texture)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        var texs = _textures[groundTextureType];
+        if (texs[slotIndex].As<Texture2D>() != texture)
+        {
+            texs[slotIndex] = texture;
+            EmitChanged();
+        }
     }
-    public void get_texture_array(ground_texture_type: int)
+
+    public TextureLayered GetTextureArray(int groundTextureType)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        if (_mode != ModeTextureArrays) return null;
+        return _textures[groundTextureType][0].As<TextureLayered>();
     }
-    public void set_texture_array(ground_texture_type: int, texarray: TextureLayered)
+
+    public void SetTextureArray(int groundTextureType, TextureLayered texarray)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        var texs = _textures[groundTextureType];
+        if (texs[0].As<TextureLayered>() != texarray)
+        {
+            texs[0] = texarray;
+            EmitChanged();
+        }
     }
-    public void set_texture_null(slot_index: int, ground_texture_type: int)
+
+    public void SetTextureNull(int slotIndex, int groundTextureType)
+        => SetTexture(slotIndex, groundTextureType, null);
+
+    public void SetTextureArrayNull(int groundTextureType)
+        => SetTextureArray(groundTextureType, null);
+
+    public int GetMode() => _mode;
+
+    public void SetMode(int mode)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        _mode = mode;
+        Clear();
     }
-    public void set_texture_array_null(ground_texture_type: int)
+
+    public void Clear()
     {
-        /* TODO: Translate logic from GDScript to C# */
+        switch (_mode)
+        {
+            case ModeTextures:
+                for (int type = 0; type < TypeCount; type++)
+                    _textures[type] = new Godot.Collections.Array();
+                break;
+
+            case ModeTextureArrays:
+                for (int type = 0; type < TypeCount; type++)
+                {
+                    _textures[type] = new Godot.Collections.Array();
+                    _textures[type].Add(default(Variant)); // null placeholder
+                }
+                break;
+
+            default:
+                GD.PushError("Unknown HTerrainTextureSet mode");
+                break;
+        }
+        EmitChanged();
     }
-    public void get_mode()
+
+    public int InsertSlot(int i)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        if (i == -1) i = GetTextureCount();
+        for (int type = 0; type < TypeCount; type++)
+            _textures[type].Insert(i, default(Variant));
+        EmitChanged();
+        return i;
     }
-    public void set_mode(mode: int)
+
+    public void RemoveSlot(int i)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        if (i == -1) i = GetSlotsCount() - 1;
+        for (int type = 0; type < TypeCount; type++)
+            _textures[type].RemoveAt(i);
+        EmitChanged();
     }
-    public void clear()
+
+    public bool HasAnyTextures()
     {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void insert_slot(i: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void remove_slot(i: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void has_any_textures()
-    {
-        /* TODO: Translate logic from GDScript to C# */
+        foreach (var texList in _textures)
+        {
+            foreach (var t in texList)
+            {
+                if (t.As<GodotObject>() != null)
+                    return true;
+            }
+        }
+        return false;
     }
 }

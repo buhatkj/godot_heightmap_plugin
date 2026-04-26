@@ -1,22 +1,33 @@
 using Godot;
-using System;
 
-public partial class HTerrainDataLoader : Node3D
+/// <summary>
+/// Registers HTerrainData as a loadable Godot resource type via the ResourceFormatLoader API.
+/// </summary>
+[Tool]
+public partial class HTerrainDataLoader : ResourceFormatLoader
 {
-    public void _get_recognized_extensions()
+    public override string[] _GetRecognizedExtensions()
     {
-        /* TODO: Translate logic from GDScript to C# */
+        return new[] { HTerrainData.MetaExtension };
     }
-    public void _get_resource_type(path: String)
+
+    public override string _GetResourceType(string path)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        string ext = path.GetExtension().ToLower();
+        if (ext == HTerrainData.MetaExtension)
+            return "Resource";
+        return "";
     }
-    public void _handles_type(typename: StringName)
+
+    public override bool _HandlesType(StringName typename)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        return typename == "Resource";
     }
-    public void _load(path: String, original_path: String, use_sub_threads: bool, cache_mode: int)
+
+    public override Variant _Load(string path, string originalPath, bool useSubThreads, int cacheMode)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        var res = new HTerrainData();
+        res.LoadData(path.GetBaseDir());
+        return res;
     }
 }

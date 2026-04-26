@@ -1,70 +1,131 @@
 using Godot;
-using System;
 
-public partial class ____mesh_instance__material_get_rid___if_material____null_else_RID______func_set_visible_visible__bool_____void___assert__mesh_instance____RID_____RenderingServer_instance_set_visible__mesh_instance__visible____visible___visible___func_is_visible______bool___return__visible___func_set_aabb_aabb__AABB_____void___assert__mesh_instance____RID_____RenderingServer_instance_set_custom_aabb__mesh_instance__aabb____func_set_render_layer_mask_mask__int_____void___assert__mesh_instance____RID_____RenderingServer_instance_set_layer_mask__mesh_instance__mask____func_set_cast_shadow_setting_setting__int_____void___assert__mesh_instance____RID_____RenderingServer : Node3D
+/// <summary>
+/// Represents a single terrain chunk rendered via the RenderingServer.
+/// </summary>
+[Tool]
+public partial class HTerrainChunk : GodotObject
 {
-    public void _init(p_parent: Node3D, p_cell_x: int, p_cell_y: int, p_material: Material)
+    public int CellOriginX { get; set; } = 0;
+    public int CellOriginY { get; set; } = 0;
+
+    protected bool _visible;
+    protected bool _active;
+    protected bool _pendingUpdate;
+
+    protected Rid _meshInstance;
+    // Keep a reference so the mesh RID isn't freed prematurely
+    protected Mesh _mesh = null;
+
+    /// <param name="pParent">The parent terrain node (HTerrain).</param>
+    /// <param name="pCellX">X cell origin for this chunk.</param>
+    /// <param name="pCellY">Y cell origin for this chunk.</param>
+    /// <param name="pMaterial">Material to use for rendering.</param>
+    public HTerrainChunk(Node3D pParent, int pCellX, int pCellY, Material pMaterial)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        CellOriginX = pCellX;
+        CellOriginY = pCellY;
+
+        var rs = RenderingServer.Singleton;
+
+        _meshInstance = rs.InstanceCreate();
+
+        // Godot 4.4 introduced physics interpolation which breaks terrain chunks.
+        // Disable it if the method is available.
+        if (rs.HasMethod("instance_set_interpolated"))
+        {
+            rs.Call("instance_set_interpolated", _meshInstance, false);
+        }
+
+        if (pMaterial != null)
+        {
+            rs.InstanceGeometrySetMaterialOverride(_meshInstance, pMaterial.GetRid());
+        }
+
+        var world = pParent.GetWorld3D();
+        if (world != null)
+        {
+            rs.InstanceSetScenario(_meshInstance, world.GetScenario());
+        }
+
+        _visible = true;
+        rs.InstanceSetVisible(_meshInstance, _visible);
+        _active = true;
+        _pendingUpdate = false;
     }
-    public void _notification(p_what: int)
+
+    protected override void Dispose(bool disposing)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        if (_meshInstance != default && _meshInstance.IsValid)
+        {
+            RenderingServer.Singleton.FreeRid(_meshInstance);
+            _meshInstance = default;
+        }
+        base.Dispose(disposing);
     }
-    public void is_active()
+
+    public bool IsActive() => _active;
+    public void SetActive(bool a) => _active = a;
+
+    public bool IsPendingUpdate() => _pendingUpdate;
+    public void SetPendingUpdate(bool p) => _pendingUpdate = p;
+
+    public virtual void EnterWorld(World3D world)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        RenderingServer.Singleton.InstanceSetScenario(_meshInstance, world.GetScenario());
     }
-    public void set_active(a: bool)
+
+    public virtual void ExitWorld()
     {
-        /* TODO: Translate logic from GDScript to C# */
+        RenderingServer.Singleton.InstanceSetScenario(_meshInstance, new Rid());
     }
-    public void is_pending_update()
+
+    public virtual void ParentTransformChanged(Transform3D parentTransform)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        var localTransform = new Transform3D(Basis.Identity, new Vector3(CellOriginX, 0, CellOriginY));
+        var worldTransform = parentTransform * localTransform;
+        RenderingServer.Singleton.InstanceSetTransform(_meshInstance, worldTransform);
     }
-    public void set_pending_update(p: bool)
+
+    public void SetMesh(Mesh mesh)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        if (mesh == _mesh)
+            return;
+        RenderingServer.Singleton.InstanceSetBase(
+            _meshInstance,
+            mesh != null ? mesh.GetRid() : new Rid());
+        _mesh = mesh;
     }
-    public void enter_world(world: World3D)
+
+    public virtual void SetMaterial(Material material)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        RenderingServer.Singleton.InstanceGeometrySetMaterialOverride(
+            _meshInstance,
+            material != null ? material.GetRid() : new Rid());
     }
-    public void exit_world()
+
+    public virtual void SetVisible(bool visible)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        RenderingServer.Singleton.InstanceSetVisible(_meshInstance, visible);
+        _visible = visible;
     }
-    public void parent_transform_changed(parent_transform: Transform3D)
+
+    public bool IsVisible() => _visible;
+
+    public virtual void SetAabb(Aabb aabb)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        RenderingServer.Singleton.InstanceSetCustomAabb(_meshInstance, aabb);
     }
-    public void set_mesh(mesh: Mesh)
+
+    public virtual void SetRenderLayerMask(int mask)
     {
-        /* TODO: Translate logic from GDScript to C# */
+        RenderingServer.Singleton.InstanceSetLayerMask(_meshInstance, (uint)mask);
     }
-    public void set_material(material: Material)
+
+    public virtual void SetCastShadowSetting(int setting)
     {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_visible(visible: bool)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void is_visible()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_aabb(aabb: AABB)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_render_layer_mask(mask: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_cast_shadow_setting(setting: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
+        RenderingServer.Singleton.InstanceGeometrySetCastShadowsSetting(
+            _meshInstance,
+            (RenderingServer.ShadowCastingSetting)setting);
     }
 }
