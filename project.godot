@@ -34,6 +34,10 @@ stretch/mode="viewport"
 
 project/assembly_name="Heightmap Terrain"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/zylann.hterrain/plugin.cfg")
+
 [gdnative]
 
 singletons=[]
