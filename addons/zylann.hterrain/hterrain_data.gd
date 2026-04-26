@@ -1189,7 +1189,7 @@ func load_data(
 			_logger.debug(str("Loading map ", get_map_debug_name(map_type, index),
 				" from ", _get_map_filename(map_type, index), "..."))
 
-			_load_map(dir_path, map_type, index, resource_loader_cache_mode)
+			_load_map(dir_path, map_type, index, resource_loader_cache_mode, false)
 
 			# A map that was just loaded is considered not modified yet
 			maps[index].modified = false
