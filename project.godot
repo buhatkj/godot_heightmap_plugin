@@ -8,10 +8,14 @@
 
 config_version=5
 
+[animation]
+
+compatibility/default_parent_skeleton_in_mesh_instance_3d=true
+
 [application]
 
 config/name="Heightmap Terrain"
-config/features=PackedStringArray("4.1")
+config/features=PackedStringArray("4.6")
 config/icon="res://icon.png"
 name="Heightmap GDNative"
 icon="res://icon.png"
@@ -25,6 +29,10 @@ gdscript/warnings/unused_variable=false
 window/size/width=800
 window/vsync/use_vsync=false
 stretch/mode="viewport"
+
+[dotnet]
+
+project/assembly_name="Heightmap Terrain"
 
 [gdnative]
 
