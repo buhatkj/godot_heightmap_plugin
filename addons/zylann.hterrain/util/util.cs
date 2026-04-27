@@ -1,6 +1,19 @@
 using Godot;
+using Godot.Collections;
 using System;
+using System.Collections.Generic;
+using GodotArray = Godot.Collections.Array;
 
-public partial class 44454_static_func_get_shader_material_parameter___material__ShaderMaterial____param_name__StringName______Variant___var_v___material_get_shader_parameter_param_name___if_v____null____var_shader___Shader___material_shader___if_shader____null_____v___RenderingServer_shader_get_parameter_default_shader : Node3D
+[Tool]
+public static class HTUtil
 {
-}
+	/// <summary>
+	/// Godot has this internally but doesn't expose it
+	/// </summary>
+	public static int NextPowerOfTwo(int x)
+	{
+		x -= 1;
+		x |= x >> 1;
+		x |= x >> 2;
+		x |= x >> 4;
+		x |= x >> 

@@ -1,14 +1,49 @@
 using Godot;
-using System;
 
-public partial class util_gd_____func__notification_what__int_____void___if_HT_Util_is_in_edited_scene_self_____return__if_is_inside_tree___and_what____Control_NOTIFICATION_VISIBILITY_CHANGED_____print__Visible____is_visible_in_tree__________visible____call_deferred___fit_to_contents_____func__fit_to_contents______void___var_dialog___Window___get_parent____for_child_in_dialog_get_children______if_child_is_Container_____var_child_rect___Rect2___child_get_global_rect______var_dialog_rect____Rect2_Vector2____dialog_size______print__Dialog_____dialog_rect_____contents_____child_rect_______child_get_path_______if_not_dialog_rect_encloses_child_rect_______var_margin___Vector2___child_get_rect___position______print__Fitting____dialog_get_path______from____dialog_rect_size___________to____child_rect_size___margin___2_0______dialog_min_size___child_rect_size___margin___2_0____func__process_delta_____update______DEBUG__func__draw______var_self_global_pos___get_global_rect___position_____var_dialog___Control___get_parent_____var_dialog_rect____dialog_get_global_rect_____dialog_rect_position____self_global_pos___draw_rect_dialog_rect__Color_1_1_0___false______for_child_in_dialog_get_children_______if_child_is_Container______var_child_rect___Rect2___child_get_global_rect_______child_rect_position____self_global_pos_____draw_rect_child_rect__Color_1_1_0_0 : Node3D
+/// <summary>
+/// If you make a container-based UI inside a WindowDialog, there is a chance it will overflow
+/// because WindowDialogs don't adjust by themselves. This happens when the user has a different
+/// font size than yours, and can cause controls to be unusable (like buttons at the bottom).
+/// This script adjusts the size of the parent WindowDialog based on the first Container it finds
+/// when the node becomes visible.
+/// </summary>
+[Tool]
+public partial class HTDialogFitter : Control
 {
-    public void _notification(what: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _fit_to_contents()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
+	public override void _Notification(int what)
+	{
+		if (HTUtil.IsInEditedScene(this))
+		{
+			return;
+		}
+
+		if (IsInsideTree() && what == NotificationVisibilityChanged)
+		{
+			CallDeferred(MethodName._FitToContents);
+		}
+	}
+
+	private void _FitToContents()
+	{
+		var dialog = GetParent() as Window;
+		if (dialog == null)
+		{
+			return;
+		}
+
+		foreach (var child in dialog.GetChildren())
+		{
+			if (child is Container container)
+			{
+				var childRect = container.GetGlobalRect();
+				var dialogRect = new Rect2(Vector2.Zero, dialog.Size);
+
+				if (!dialogRect.Encloses(childRect))
+				{
+					var margin = container.GetRect().Position;
+					dialog.MinSize = childRect.Size + margin * 2.0f;
+				}
+			}
+		}
+	}
 }

@@ -1,52 +1,159 @@
 using Godot;
-using System;
+using System.Collections.Generic;
 
-public partial class 21410__var_detail_layer_icon____HT_EditorUtil_load_texture_DETAIL_LAYER_ICON_TEXTURE___logger___node_set_meta___editor_icon___detail_layer_icon___node_name____HTerrainDetailLayer___var_map_index____terrain_data__edit_add_map_HTerrainData_CHANNEL_DETAIL___var_map_image____terrain_data_get_image_HTerrainData_CHANNEL_DETAIL__map_index___var_map_image_cache_id_____image_cache_save_image_map_image___node_layer_index___map_index______var_max_seed____0____for_dl_in__terrain_get_detail_layers________max_seed___maxi_dl_fixed_seed__max_seed_____node_fixed_seed___max_seed___1____var_undo_redo_____undo_redo_manager_get_history_undo_redo_____undo_redo_manager_get_object_history_id__terrain________Then__create_an_action__undo_redo_create_action__Add_Detail_Layer__0___format__map_index_______undo_redo_add_do_method_terrain_data__edit_insert_map_from_image_cache_bind____HTerrainData_CHANNEL_DETAIL__map_index___image_cache__map_image_cache_id____undo_redo_add_do_method__terrain_add_child_bind_node__true____undo_redo_add_do_property_node___owner___get_tree___edited_scene_root___undo_redo_add_do_method_self__update_list___undo_redo_add_do_reference_node_____undo_redo_add_undo_method__terrain_remove_child_bind_node____undo_redo_add_undo_method____terrain_data__edit_remove_map_bind_HTerrainData_CHANNEL_DETAIL__map_index____undo_redo_add_undo_method_self__update_list_______Yet_another_instance_of_this_hack__to_prevent_UndoRedo_from_running_some_of_the_functions_____which_we_had_to_run_already__terrain_data__edit_set_disable_apply_undo_true___undo_redo_commit_action____terrain_data__edit_set_disable_apply_undo_false_______update_list____detail_list_changed_emit______var_index____node_layer_index___item_list_select_index_____select___doesn_t_trigger_the_signal__detail_selected_emit_index____func__remove_layer_map_index__int_____void___var_terrain_data__HTerrainData____terrain_get_data________First__cache_image_data__var_image____terrain_data_get_image_HTerrainData_CHANNEL_DETAIL__map_index___var_image_id_____image_cache_save_image_image___var_nodes____terrain_get_detail_layers____var_using_nodes__________Nodes_using_this_map_will_be_removed_from_the_tree__for_node_in_nodes____if_node_layer_index____map_index_____using_nodes_append_node_____var_undo_redo_____undo_redo_manager_get_history_undo_redo_____undo_redo_manager_get_object_history_id__terrain_____undo_redo_create_action__Remove_Detail_Layer__0___format__map_index_______undo_redo_add_do_method____terrain_data__edit_remove_map_bind_HTerrainData_CHANNEL_DETAIL__map_index____for_node_in_using_nodes____undo_redo_add_do_method__terrain_remove_child_bind_node____undo_redo_add_do_method_self__update_list_____undo_redo_add_undo_method_terrain_data__edit_insert_map_from_image_cache_bind____HTerrainData_CHANNEL_DETAIL__map_index___image_cache__image_id____for_node_in_using_nodes____undo_redo_add_undo_method__terrain_add_child_bind_node_____undo_redo_add_undo_property_node___owner___get_tree___edited_scene_root____undo_redo_add_undo_reference_node___undo_redo_add_undo_method_self__update_list_____undo_redo_commit_action________update_list____detail_list_changed_emit_____func__on_ItemList_item_selected_index__int_____void___detail_selected : Node3D
+
+[Tool]
+public partial class HTDetailEditor : Control
 {
-    [Signal] public delegate void detail_selected();
-    [Signal] public delegate void detail_list_changed();
-    public void set_terrain(terrain: HTerrain)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_undo_redo(ur: EditorUndoRedoManager)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_image_cache(image_cache: HT_ImageFileCache)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_layer_index(i: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _update_list()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_Add_pressed()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_Remove_pressed()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_ConfirmationDialog_confirmed()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _add_layer()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _remove_layer(map_index: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_ItemList_item_selected(index: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-}
+	private const string PlaceholderIconTexture = "res://addons/zylann.hterrain/tools/icons/icon_grass.svg";
+	private const string DetailLayerIconTexture = "res://addons/zylann.hterrain/tools/icons/icon_detail_layer_node.svg";
+
+	[Signal]
+	public delegate void DetailSelectedEventHandler(int index);
+
+	[Signal]
+	public delegate void DetailListChangedEventHandler();
+
+	private ItemList _itemList;
+	private ConfirmationDialog _confirmationDialog;
+	private HTerrain _terrain = null;
+	private int _dialogTarget = -1;
+	private EditorUndoRedoManager _undoRedoManager;
+	private HTImageFileCache _imageCache;
+	private HTLogger _logger;
+
+	public HTDetailEditor()
+	{
+		_logger = HTLogger.GetFor(this);
+	}
+
+	public override void _Ready()
+	{
+		_itemList = GetNode<ItemList>("ItemList");
+		_confirmationDialog = GetNode<ConfirmationDialog>("ConfirmationDialog");
+		_confirmationDialog.Confirmed += OnConfirmationDialogConfirmed;
+
+		var addButton = GetNode<Button>("VBoxContainer/HBoxContainer/AddButton");
+		var removeButton = GetNode<Button>("VBoxContainer/HBoxContainer/RemoveButton");
+
+		addButton.Pressed += OnAddPressed;
+		removeButton.Pressed += OnRemovePressed;
+		_itemList.ItemSelected += OnItemListItemSelected;
+	}
+
+	public void SetTerrain(HTerrain terrain)
+	{
+		if (_terrain == terrain)
+			return;
+		_terrain = terrain;
+		UpdateList();
+	}
+
+	public void SetUndoRedo(EditorUndoRedoManager ur)
+	{
+		_undoRedoManager = ur;
+	}
+
+	public void SetImageCache(HTImageFileCache imageCache)
+	{
+		_imageCache = imageCache;
+	}
+
+	public void SetLayerIndex(int i)
+	{
+		_itemList.Select(i, true);
+	}
+
+	private void UpdateList()
+	{
+		_itemList.Clear();
+
+		if (_terrain == null)
+			return;
+
+		var layerNodes = _terrain.GetDetailLayers();
+		var layerNodesByIndex = new Dictionary<int, List<string>>();
+		foreach (var layer in layerNodes)
+		{
+			if (!layerNodesByIndex.ContainsKey(layer.LayerIndex))
+				layerNodesByIndex[layer.LayerIndex] = new List<string>();
+			layerNodesByIndex[layer.LayerIndex].Add(layer.Name);
+		}
+
+		var data = _terrain.GetData();
+		if (data != null)
+		{
+			var layerCount = data.GetMapCount(HTerrainData.ChannelDetail);
+			var placeholderIcon = HTEditorUtil.LoadTexture(PlaceholderIconTexture, _logger);
+
+			for (int i = 0; i < layerCount; i++)
+			{
+				_itemList.AddItem($"Map {i}", placeholderIcon);
+
+				if (layerNodesByIndex.ContainsKey(i))
+				{
+					var names = string.Join(", ", layerNodesByIndex[i]);
+					_itemList.SetItemTooltip(i, "Used by " + names);
+					_itemList.SetItemCustomBgColor(i, new Color(0, 0, 0, 0));
+				}
+				else
+				{
+					_itemList.SetItemCustomBgColor(i, new Color(1.0f, 0.2f, 0.2f, 0.3f));
+					_itemList.SetItemTooltip(i, "This map isn't used by any layer. Add a HTerrainDetailLayer node as child of the terrain.");
+				}
+			}
+		}
+	}
+
+	private void OnAddPressed()
+	{
+		AddLayer();
+	}
+
+	private void OnRemovePressed()
+	{
+		var selected = _itemList.GetSelectedItems();
+		if (selected.Length == 0)
+			return;
+		_dialogTarget = _itemList.GetSelectedItems()[0];
+		_confirmationDialog.Title = $"Removing detail map {_dialogTarget}";
+		_confirmationDialog.PopupCentered();
+	}
+
+	private void OnConfirmationDialogConfirmed()
+	{
+		RemoveLayer(_dialogTarget);
+	}
+
+	private void AddLayer()
+	{
+		if (_terrain == null || _terrain.GetData() == null || _undoRedoManager == null)
+			return;
+
+		var terrainData = _terrain.GetData();
+
+		var node = new HTerrainDetailLayer();
+		var detailLayerIcon = HTEditorUtil.LoadTexture(DetailLayerIconTexture, _logger);
+		node.SetMeta("_editor_icon", detailLayerIcon);
+		node.Name = "HTerrainDetailLayer";
+		var mapIndex = terrainData.EditAddMap(HTerrainData.ChannelDetail);
+		var mapImage = terrainData.GetImage(HTerrainData.ChannelDetail, mapIndex);
+		var mapImageCacheId = _imageCache.SaveImage(mapImage);
+		node.LayerIndex = mapIndex;
+
+		var undoRedo = _undoRedoManager.GetHistoryUndoRedo(
+			_undoRedoManager.GetObjectHistoryId(_terrain));
+
+		undoRedo.CreateAction($"Add Detail Layer {mapIndex}");
+
+		undoRedo.AddDoMethod(
+			new Callable(terrainData, "_edit_insert_map_from_image_cache"),
+			HTerrainData.ChannelDetail, mapIndex, _imageCache, mapImageCacheId);
+		undoRedo.AddDoMethod(new Callable(_terrain, "add_child"), node, true);
+		undoRedo.AddDoProperty(node, "owner", GetTree().EditedSceneRoot);
+		undoRedo.AddDoMethod(new Callable(this, nameof(UpdateList)));
+		undoRedo.AddDoReference(node);
+
+		undoRedo.AddUndoMethod(new Callable(_terrain, "remove_child"), node);
+		undoRedo.AddUndoMethod(
+			new Callable(terrainData, "_edit_r

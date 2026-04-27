@@ -1,6 +1,349 @@
 using Godot;
-using System;
+using GodotArray = Godot.Collections.Array;
 
-public partial class _b_____Creates_a_2D_array_as_an_array_of_arrays____if_v_is_provided__all_cells_will_contain_the_same_value____if_v_is_a_funcref__it_will_be_executed_to_fill_the_grid_cell_per_cell__static_func_create_grid_w__int__h__int__v_null_____Array___var_is_create_func___typeof_v_____TYPE_CALLABLE__var_grid________grid_resize_h___for_y_in_range_grid_size_______var_row_________row_resize_w____if_is_create_func_____for_x_in_range_row_size_________row_x____v_call_x__y____else_____for_x_in_range_row_size_________row_x____v___grid_y____row__return_grid_____Creates_a_2D_array_that_is_a_copy_of_another_2D_array_static_func_clone_grid_other_grid__Array_____Array___var_grid________grid_resize_other_grid_size_____for_y_in_range_0__grid_size_______var_row_________var_other_row___other_grid_y____row_resize_other_row_size______grid_y____row___for_x_in_range_0__row_size________row_x____other_row_x___return_grid_____Resizes_a_2D_array_and_allows_to_set_or_call_functions_for_each_deleted_and_created_cells____This_is_especially_useful_if_cells_contain_objects_and_you_don_t_want_to_loose_existing_data__static_func_resize_grid___grid__Array___new_width__int____new_height__int____create_func_null____delete_func_null______void_____Check_parameters__assert_new_width____0_and_new_height____0___assert_grid____null___if_delete_func____null____assert_typeof_delete_func_____TYPE_CALLABLE______create_func__can_also_be_a_default_value__var_is_create_func___typeof_create_func_____TYPE_CALLABLE_____Get_old_size__supposed_to_be_rectangular____var_old_height___grid_size____var_old_width___0__if_grid_size______0____old_width___grid_0__size________Delete_old_rows__if_new_height___old_height____if_delete_func____null_____for_y_in_range_new_height__grid_size_________var_row___grid_y______for_x_in_len_row________var_elem___row_x_______delete_func_call_elem____grid_resize_new_height_______Delete_old_columns__if_new_width___old_width____for_y_in_len_grid______var_row___grid_y_____if_delete_func____null______for_x_in_range_new_width__row_size__________var_elem___row_x_______delete_func_call_elem_____row_resize_new_width_______Create_new_columns__if_new_width___old_width____for_y_in_len_grid______var_row___grid_y_____row_resize_new_width_____if_is_create_func______for_x_in_range_old_width__new_width________row_x____create_func_call_x_y_____else______for_x_in_range_old_width__new_width________row_x____create_func______Create_new_rows__if_new_height___old_height____grid_resize_new_height____for_y_in_range_old_height__new_height______var_row_________row_resize_new_width_____grid_y____row____if_is_create_func______for_x_in_new_width_______row_x____create_func_call_x_y_____else______for_x_in_new_width_______row_x____create_func______Debug_test_check__assert_grid_size______new_height___for_y_in_len_grid_____assert_len_grid_y______new_width______Retrieves_the_minimum_and_maximum_values_from_a_grid____Only_works_if_elements_are_numbers__static_func_grid_min_max_grid__Array_____Array___if_grid_size______0_or_grid_0__size______0____return__0_0___var_vmin___grid_0__0___var_vmax___vmin__for_y_in_len_grid_____var_row___grid_y____for_x_in_len_row______var_v___row_x_____if_v___vmax______vmax___v____elif_v___vmin______vmin___v__return__vmin__vmax______Copies_a_sub_region_of_a_grid_as_a_new_grid__No_boundary_check__static_func_grid_extract_area_src_grid__x0__int__y0__int__w__int__h__int_____Array___var_dst____create_grid_w__h___for_y_in_h____var_dst_row___dst_y____var_src_row___src_grid_y0_y____for_x_in_w_____dst_row_x____src_row_x0_x___return_dst_____Extracts_data_and_crops_the_result_if_the_requested_rect_crosses_the_bounds_static_func_grid_extract_area_safe_crop_src_grid__Array__x0__int__y0__int__w__int__h__int_____Array_____Return_empty_is_completely_out_of_bounds__var_gw____src_grid_size____if_gw____0____return_____var_gh___int___src_grid_0__size____if_x0____gw_or_y0____gh____return_________Crop_min_pos__if_x0___0____w____x0___x0___0__if_y0___0____h____y0___y0___0______Crop_max_pos__if_x0___w____gw____w___gw_x0__if_y0___h____gh____h___gh_y0___return_grid_extract_area_src_grid__x0__y0__w__h______Sets_values_from_a_grid_inside_another_grid__No_boundary_check__static_func_grid_paste_src_grid__Array__dst_grid__Array__x0__int__y0__int_____void___for_y_in_range_0__src_grid_size_______var_src_row___src_grid_y____var_dst_row___dst_grid_y0_y____for_x_in_range_0__src_row_size________dst_row_x0_x____src_row_x______Tests_if_two_grids_are_the_same_size_and_contain_the_same_values_static_func_grid_equals_a__Array__b__Array_____bool___if_a_size______b_size______return_false__for_y_in_a_size______var_a_row__Array___a_y____var_b_row__Array___b_y____if_a_row_size______b_row_size_______return_false___for_x_in_b_row : Node3D
+[Tool]
+public static class HTGrid
 {
+	/// <summary>
+	/// Performs a positive integer division rounded to upper (4/2 = 2, 5/3 = 2)
+	/// </summary>
+	public static int UpDiv(int a, int b)
+	{
+		if (a % b != 0)
+		{
+			return a / b + 1;
+		}
+		return a / b;
+	}
+
+	/// <summary>
+	/// Creates a 2D array as an array of arrays.
+	/// If v is provided, all cells will contain the same value.
+	/// If v is a Callable, it will be executed to fill the grid cell per cell.
+	/// </summary>
+	public static GodotArray CreateGrid(int w, int h, Variant v = default)
+	{
+		bool isCreateFunc = v.VariantType == Variant.Type.Callable;
+		var grid = new GodotArray();
+		grid.Resize(h);
+		for (int y = 0; y < grid.Count; y++)
+		{
+			var row = new GodotArray();
+			row.Resize(w);
+			if (isCreateFunc)
+			{
+				Callable createFunc = (Callable)v;
+				for (int x = 0; x < row.Count; x++)
+				{
+					row[x] = createFunc.Call(x, y);
+				}
+			}
+			else
+			{
+				for (int x = 0; x < row.Count; x++)
+				{
+					row[x] = v;
+				}
+			}
+			grid[y] = row;
+		}
+		return grid;
+	}
+
+	/// <summary>
+	/// Creates a 2D array that is a copy of another 2D array
+	/// </summary>
+	public static GodotArray CloneGrid(GodotArray otherGrid)
+	{
+		var grid = new GodotArray();
+		grid.Resize(otherGrid.Count);
+		for (int y = 0; y < grid.Count; y++)
+		{
+			var row = new GodotArray();
+			var otherRow = (GodotArray)otherGrid[y];
+			row.Resize(otherRow.Count);
+			grid[y] = row;
+			for (int x = 0; x < row.Count; x++)
+			{
+				row[x] = otherRow[x];
+			}
+		}
+		return grid;
+	}
+
+	/// <summary>
+	/// Resizes a 2D array and allows to set or call functions for each deleted and created cells.
+	/// This is especially useful if cells contain objects and you don't want to lose existing data.
+	/// </summary>
+	public static void ResizeGrid(
+		GodotArray grid,
+		int newWidth,
+		int newHeight,
+		Variant createFunc = default,
+		Variant deleteFunc = default
+	)
+	{
+		// Check parameters
+		System.Diagnostics.Debug.Assert(newWidth >= 0 && newHeight >= 0);
+		System.Diagnostics.Debug.Assert(grid != null);
+		bool hasDeleteFunc = deleteFunc.VariantType == Variant.Type.Callable;
+		// `createFunc` can also be a default value
+		bool isCreateFunc = createFunc.VariantType == Variant.Type.Callable;
+
+		// Get old size (supposed to be rectangular!)
+		int oldHeight = grid.Count;
+		int oldWidth = 0;
+		if (grid.Count != 0)
+		{
+			oldWidth = ((GodotArray)grid[0]).Count;
+		}
+
+		// Delete old rows
+		if (newHeight < oldHeight)
+		{
+			if (hasDeleteFunc)
+			{
+				Callable delFunc = (Callable)deleteFunc;
+				for (int y = newHeight; y < grid.Count; y++)
+				{
+					var row = (GodotArray)grid[y];
+					for (int x = 0; x < row.Count; x++)
+					{
+						var elem = row[x];
+						delFunc.Call(elem);
+					}
+				}
+			}
+			grid.Resize(newHeight);
+		}
+
+		// Delete old columns
+		if (newWidth < oldWidth)
+		{
+			for (int y = 0; y < grid.Count; y++)
+			{
+				var row = (GodotArray)grid[y];
+				if (hasDeleteFunc)
+				{
+					Callable delFunc = (Callable)deleteFunc;
+					for (int x = newWidth; x < row.Count; x++)
+					{
+						var elem = row[x];
+						delFunc.Call(elem);
+					}
+				}
+				row.Resize(newWidth);
+			}
+		}
+
+		// Create new columns
+		if (newWidth > oldWidth)
+		{
+			for (int y = 0; y < grid.Count; y++)
+			{
+				var row = (GodotArray)grid[y];
+				row.Resize(newWidth);
+				if (isCreateFunc)
+				{
+					Callable createFuncCall = (Callable)createFunc;
+					for (int x = oldWidth; x < newWidth; x++)
+					{
+						row[x] = createFuncCall.Call(x, y);
+					}
+				}
+				else
+				{
+					for (int x = oldWidth; x < newWidth; x++)
+					{
+						row[x] = createFunc;
+					}
+				}
+			}
+		}
+
+		// Create new rows
+		if (newHeight > oldHeight)
+		{
+			grid.Resize(newHeight);
+			for (int y = oldHeight; y < newHeight; y++)
+			{
+				var row = new GodotArray();
+				row.Resize(newWidth);
+				grid[y] = row;
+				if (isCreateFunc)
+				{
+					Callable createFuncCall = (Callable)createFunc;
+					for (int x = 0; x < newWidth; x++)
+					{
+						row[x] = createFuncCall.Call(x, y);
+					}
+				}
+				else
+				{
+					for (int x = 0; x < newWidth; x++)
+					{
+						row[x] = createFunc;
+					}
+				}
+			}
+		}
+
+		// Debug test check
+		System.Diagnostics.Debug.Assert(grid.Count == newHeight);
+		for (int y = 0; y < grid.Count; y++)
+		{
+			System.Diagnostics.Debug.Assert(((GodotArray)grid[y]).Count == newWidth);
+		}
+	}
+
+	/// <summary>
+	/// Retrieves the minimum and maximum values from a grid.
+	/// Only works if elements are numbers.
+	/// </summary>
+	public static GodotArray GridMinMax(GodotArray grid)
+	{
+		if (grid.Count == 0 || ((GodotArray)grid[0]).Count == 0)
+		{
+			return new GodotArray { 0, 0 };
+		}
+		var vmin = ((GodotArray)grid[0])[0];
+		var vmax = vmin;
+		for (int y = 0; y < grid.Count; y++)
+		{
+			var row = (GodotArray)grid[y];
+			for (int x = 0; x < row.Count; x++)
+			{
+				var v = row[x];
+				if (v.AsDouble() > vmax.AsDouble())
+				{
+					vmax = v;
+				}
+				else if (v.AsDouble() < vmin.AsDouble())
+				{
+					vmin = v;
+				}
+			}
+		}
+		return new GodotArray { vmin, vmax };
+	}
+
+	/// <summary>
+	/// Copies a sub-region of a grid as a new grid. No boundary check!
+	/// </summary>
+	public static GodotArray GridExtractArea(GodotArray srcGrid, int x0, int y0, int w, int h)
+	{
+		var dst = CreateGrid(w, h);
+		for (int y = 0; y < h; y++)
+		{
+			var dstRow = (GodotArray)dst[y];
+			var srcRow = (GodotArray)srcGrid[y0 + y];
+			for (int x = 0; x < w; x++)
+			{
+				dstRow[x] = srcRow[x0 + x];
+			}
+		}
+		return dst;
+	}
+
+	/// <summary>
+	/// Extracts data and crops the result if the requested rect crosses the bounds
+	/// </summary>
+	public static GodotArray GridExtractAreaSafeCrop(GodotArray srcGrid, int x0, int y0, int w, int h)
+	{
+		// Return empty if completely out of bounds
+		int gw = srcGrid.Count;
+		if (gw == 0)
+		{
+			return new GodotArray();
+		}
+		int gh = ((GodotArray)srcGrid[0]).Count;
+		if (x0 >= gw || y0 >= gh)
+		{
+			return new GodotArray();
+		}
+
+		// Crop min pos
+		if (x0 < 0)
+		{
+			w += x0;
+			x0 = 0;
+		}
+		if (y0 < 0)
+		{
+			h += y0;
+			y0 = 0;
+		}
+
+		// Crop max pos
+		if (x0 + w >= gw)
+		{
+			w = gw - x0;
+		}
+		if (y0 + h >= gh)
+		{
+			h = gh - y0;
+		}
+
+		return GridExtractArea(srcGrid, x0, y0, w, h);
+	}
+
+	/// <summary>
+	/// Sets values from a grid inside another grid. No boundary check!
+	/// </summary>
+	public static void GridPaste(GodotArray srcGrid, GodotArray dstGrid, int x0, int y0)
+	{
+		for (int y = 0; y < srcGrid.Count; y++)
+		{
+			var srcRow = (GodotArray)srcGrid[y];
+			var dstRow = (GodotArray)dstGrid[y0 + y];
+			for (int x = 0; x < srcRow.Count; x++)
+			{
+				dstRow[x0 + x] = srcRow[x];
+			}
+		}
+	}
+
+	/// <summary>
+	/// Tests if two grids are the same size and contain the same values
+	/// </summary>
+	public static bool GridEquals(GodotArray a, GodotArray b)
+	{
+		if (a.Count != b.Count)
+		{
+			return false;
+		}
+		for (int y = 0; y < a.Count; y++)
+		{
+			var aRow = (GodotArray)a[y];
+			var bRow = (GodotArray)b[y];
+			if (aRow.Count != bRow.Count)
+			{
+				return false;
+			}
+			for (int x = 0; x < bRow.Count; x++)
+			{
+				if (!aRow[x].Equals(bRow[x]))
+				{
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/// <summary>
+	/// Gets a value from a grid with a default fallback for out-of-bounds access
+	/// </summary>
+	public static Variant GridGetOrDefault(GodotArray grid, int x, int y, Variant defval = default)
+	{
+		if (y >= 0 && y < grid.Count)
+		{
+			var row = (GodotArray)grid[y];
+			if (x >= 0 && x < row.Count)
+			{
+				return row[x];
+			}
+		}
+		return defval;
+	}
 }

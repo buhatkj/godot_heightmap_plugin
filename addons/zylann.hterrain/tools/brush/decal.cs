@@ -1,34 +1,138 @@
 using Godot;
 using System;
 
-public partial class ____int_2___r_y_____aabb_position___Vector3__r_x__aabb_position_y___r_y_____mesh_custom_aabb___aabb_____debug_mesh_size___aabb_size____var_trans____Transform3D_Basis____p_local_pos___var_terrain_gt_____terrain_get_internal_transform____trans___terrain_gt___trans___mesh_instance_set_transform_trans_____debug_mesh_instance_set_transform_trans______This_is_called_very_often_so_it_should_be_cheap_func_update_visibility______void___var_heightmap_____get_heightmap____if_heightmap____null______I_do_this_for_refcounting_because_heightmaps_are_large_resources____material_set_shader_parameter__u_terrain_heightmap___null_____mesh_instance_set_visible_false______debug_mesh_instance_set_visible_false___else_____material_set_shader_parameter__u_terrain_heightmap___heightmap_____mesh_instance_set_visible_true______debug_mesh_instance_set_visible_true____func__get_heightmap______Texture2D___var_terrain_____terrain__if_terrain____null____return_null__var_data___terrain_get_data____if_data____null____return_null__return_data_get_texture_HTerrainData : Node3D
+[Tool]
+public partial class HTDecal : Node3D
 {
-    public void _init()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_size(size: float)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_terrain_transform_changed(terrain_global_trans: Transform3D)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_terrain(terrain: HTerrain)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_position(p_local_pos: Vector3)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void update_visibility()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _get_heightmap()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
+	private HTDirectMeshInstance _meshInstance;
+	private PlaneMesh _mesh;
+	private ShaderMaterial _material = new ShaderMaterial();
+	private HTerrain _terrain = null;
+
+	public override void _EnterTree()
+	{
+		// Initialize resources when entering the tree
+		_material.Shader = GD.Load<Shader>("res://addons/zylann.hterrain/tools/brush/decal.gdshader");
+		_meshInstance = new HTDirectMeshInstance();
+		_meshInstance.SetMaterial(_material);
+
+		_mesh = new PlaneMesh();
+		_meshInstance.SetMesh(_mesh);
+	}
+
+	public void SetSize(float size)
+	{
+		_mesh.Size = new Vector2(size, size);
+
+		// Must line up to terrain vertex policy, so must apply an off-by-one.
+		// If I don't do that, the brush will appear to wobble above the ground
+		var ss = size - 1;
+
+		// Adding extra subdivisions, notably for small brush sizes
+		ss *= 4;
+
+		// Don't subdivide too much
+		while (ss > 50)
+		{
+			ss /= 2;
+		}
+		_mesh.SubdivideWidth = (int)ss;
+		_mesh.SubdivideDepth = (int)ss;
+
+		// Move decal closer to ground at small sizes, otherwise it looks off.
+		// At larger sizes it needs to be further away because of Z-fighting and LOD imprecision.
+		var distance = Mathf.Clamp(size / 50.0f, 0.1f, 1.0f);
+		_material.SetShaderParameter("u_distance_from_ground", distance);
+	}
+
+	private void OnTerrainTransformChanged(Transform3D terrainGlobalTrans)
+	{
+		var inv = terrainGlobalTrans.AffineInverse();
+		_material.SetShaderParameter("u_terrain_inverse_transform", inv);
+
+		var normalBasis = terrainGlobalTrans.Basis.Inverse().Transposed();
+		_material.SetShaderParameter("u_terrain_normal_basis", normalBasis);
+	}
+
+	public void SetTerrain(HTerrain terrain)
+	{
+		if (_terrain == terrain)
+		{
+			return;
+		}
+
+		if (_terrain != null)
+		{
+			_terrain.TransformChanged -= OnTerrainTransformChanged;
+			_meshInstance.ExitWorld();
+		}
+
+		_terrain = terrain;
+
+		if (_terrain != null)
+		{
+			_terrain.TransformChanged += OnTerrainTransformChanged;
+			OnTerrainTransformChanged(_terrain.GetInternalTransform());
+			_meshInstance.EnterWorld(_terrain.GetWorld3D());
+		}
+
+		UpdateVisibility();
+	}
+
+	public void SetPosition(Vector3 pLocalPos)
+	{
+		GD.AssertMsg(_terrain != null, "Terrain must be set before setting position");
+		GD.AssertMsg(pLocalPos is Vector3, "Position must be Vector3");
+
+		// Set custom AABB (in local cells) because the decal is displaced by shader
+		var data = _terrain.GetData();
+		if (data != null)
+		{
+			var r = _mesh.Size / 2;
+			var aabb = data.GetRegionAabb(
+				(int)(pLocalPos.X - r.X),
+				(int)(pLocalPos.Z - r.Y),
+				(int)(2 * r.X),
+				(int)(2 * r.Y));
+			aabb.Position = new Vector3(-r.X, aabb.Position.Y, -r.Y);
+			_mesh.CustomAabb = aabb;
+		}
+
+		var trans = new Transform3D(Basis.Identity, pLocalPos);
+		var terrainGt = _terrain.GetInternalTransform();
+		trans = terrainGt * trans;
+		_meshInstance.SetTransform(trans);
+	}
+
+	// This is called very often so it should be cheap
+	public void UpdateVisibility()
+	{
+		var heightmap = GetHeightmap();
+		if (heightmap == null)
+		{
+			// I do this for refcounting because heightmaps are large resources
+			_material.SetShaderParameter("u_terrain_heightmap", null);
+			_meshInstance.SetVisible(false);
+		}
+		else
+		{
+			_material.SetShaderParameter("u_terrain_heightmap", heightmap);
+			_meshInstance.SetVisible(true);
+		}
+	}
+
+	private Texture2D GetHeightmap()
+	{
+		var terrain = _terrain;
+		if (terrain == null)
+		{
+			return null;
+		}
+		var data = terrain.GetData();
+		if (data == null)
+		{
+			return null;
+		}
+		return data.GetTexture(HTerrainData.CHANNEL_HEIGHT);
+	}
 }

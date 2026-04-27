@@ -1,46 +1,66 @@
 using Godot;
-using System;
 
-public partial class ____mesh_instance__material_get_rid___if_material____null_else_RID______func_set_visible_visible__bool_____void___assert__mesh_instance____RID_____RenderingServer_instance_set_visible__mesh_instance__visible____func_set_aabb_aabb__AABB_____void___assert__mesh_instance____RID_____RenderingServer : Node3D
+
+/// <summary>
+/// Implementation of MeshInstance which doesn't use the scene tree.
+/// </summary>
+[Tool]
+public partial class HTDirectMeshInstance : GodotObject
 {
-    public void _init()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _notification(p_what: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void enter_world(world: World3D)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void exit_world()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_world(world: World3D)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_transform(world_transform: Transform3D)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_mesh(mesh: Mesh)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_material(material: Material)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_visible(visible: bool)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_aabb(aabb: AABB)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-}
+	private Rid _meshInstance = default;
+	// Need to keep a reference so that the mesh RID doesn't get freed
+	private Mesh _mesh;
+
+	public HTDirectMeshInstance()
+	{
+		var rs = RenderingServer.Singleton;
+		_meshInstance = rs.InstanceCreate();
+		rs.InstanceSetVisible(_meshInstance, true);
+	}
+
+	public override void _Notification(int what)
+	{
+		if (what == NotificationPredelete)
+		{
+			if (_meshInstance != default)
+			{
+				RenderingServer.Singleton.FreeRid(_meshInstance);
+				_meshInstance = default;
+			}
+		}
+	}
+
+	public void EnterWorld(World3D world)
+	{
+		GD.Assert(_meshInstance != default);
+		RenderingServer.Singleton.InstanceSetScenario(_meshInstance, world.GetScenario());
+	}
+
+	public void ExitWorld()
+	{
+		GD.Assert(_meshInstance != default);
+		RenderingServer.Singleton.InstanceSetScenario(_meshInstance, default);
+	}
+
+	public void SetWorld(World3D world)
+	{
+		if (world != null)
+		{
+			EnterWorld(world);
+		}
+		else
+		{
+			ExitWorld();
+		}
+	}
+
+	public void SetTransform(Transform3D worldTransform)
+	{
+		GD.Assert(_meshInstance != default);
+		RenderingServer.Singleton.InstanceSetTransform(_meshInstance, worldTransform);
+	}
+
+	public void SetMesh(Mesh mesh)
+	{
+		GD.Assert(_meshInstance != default);
+		RenderingServer.Singleton.Instan

@@ -1,14 +1,40 @@
 using Godot;
-using System;
 
-public partial class 38396_func__sort_children2______void___var_max_x____size_x___SEPARATION__var_pos____Vector2_SEPARATION__SEPARATION___var_line_height____0____for_i_in_get_child_count______var_child_node___get_child_i____if_not_child_node_is_Control_____continue___var_child____child_node_as_Control______var_rect____child_get_rect______if_rect_size_y___line_height_____line_height___rect_size_y______if_pos_x___rect_size_x___max_x_____pos_x___SEPARATION____pos_y____line_height___SEPARATION____line_height___rect_size_y______rect_position___pos___fit_child_in_rect_child__rect_______pos_x____rect_size_x___SEPARATION____custom_minimum_size_y___pos : Node3D
+
+[Tool]
+public partial class HTFlowContainer : Container
 {
-    public void _notification(what: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _sort_children2()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-}
+	private const int Separation = 2;
+
+	public override void _Notification(int what)
+	{
+		if (what == NotificationSortChildren)
+			_SortChildren2();
+	}
+
+	// TODO Function with ugly name to workaround a Godot 3.1 issue
+	// See https://github.com/godotengine/godot/pull/38396
+	private void _SortChildren2()
+	{
+		float maxX = Size.X - Separation;
+		var pos = new Vector2(Separation, Separation);
+		int lineHeight = 0;
+
+		for (int i = 0; i < GetChildCount(); i++)
+		{
+			var childNode = GetChild(i);
+			if (!(childNode is Control child))
+				continue;
+
+			var rect = child.GetRect();
+
+			if (rect.Size.Y > lineHeight)
+				lineHeight = (int)rect.Size.Y;
+
+			if (pos.X + rect.Size.X > maxX)
+			{
+				pos.X = Separation;
+				pos.Y += lineHeight + Separation;
+				lineHeight = (int)rect.Size.Y;
+			}
+

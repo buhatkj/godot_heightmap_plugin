@@ -1,42 +1,45 @@
 using Godot;
-using System;
 
-public partial class _qsize_________terrain : Node3D
+
+[Tool]
+public partial class HTMinimap : Control
 {
-    public void _ready()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_terrain(node: HTerrain)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_camera_transform(ct: Transform3D)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _gui_input(event: InputEvent)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _process(_unused_delta: float)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _set_mode(mode: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _update_normal_material()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _draw()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_PopupMenu_id_pressed(id: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-}
+	private const int ModeQuadtree = 0;
+	private const int ModeNormal = 1;
+	private const string WhiteTexturePath = "res://addons/zylann.hterrain/tools/icons/white.png";
+
+	private PopupMenu _popupMenu;
+	private ColorRect _colorRect;
+	private HTMinimapOverlay _overlay;
+	private HTerrain _terrain = null;
+	private int _mode = ModeNormal;
+	private Transform3D _cameraTransform = Transform3D.Identity;
+
+	public override void _Ready()
+	{
+		if (HTUtil.IsInEditedScene(this))
+			return;
+
+		_popupMenu = GetNode<PopupMenu>("PopupMenu");
+		_colorRect = GetNode<ColorRect>("ColorRect");
+		_overlay = GetNode<HTMinimapOverlay>("Overlay");
+
+		SetMode(_mode);
+
+		_popupMenu.AddItem("Quadtree mode", ModeQuadtree);
+		_popupMenu.AddItem("Normal mode", ModeNormal);
+	}
+
+	public void SetTerrain(HTerrain node)
+	{
+		if (_terrain != node)
+		{
+			_terrain = node;
+			SetProcess(_terrain != null);
+		}
+	}
+
+	public void SetCameraTransform(Transform3D ct)
+	{
+		if (_cameraTransform == ct)
+			

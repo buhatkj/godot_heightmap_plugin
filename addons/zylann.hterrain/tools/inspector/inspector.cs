@@ -1,112 +1,533 @@
 using Godot;
-using System;
+using Godot.Collections;
+using GodotArray = Godot.Collections.Array;
 
-public partial class ______and_prop_slidable____false____________if_show_slider_______if_editor____null________editor___HBoxContainer_new________var_slider____HSlider_new__________Need_to_give_some_size_because_otherwise_the_slider_is_hard_to_click_________slider_custom_minimum_size___Vector2_32__16________setup_range_control_slider__prop_______slider_size_flags_horizontal___Control_SIZE_EXPAND_FILL______spinbox_share_slider_______editor_add_child_slider_______editor_add_child_spinbox______else_______spinbox_size_flags_horizontal___Control_SIZE_EXPAND_FILL______if_editor____null________editor___spinbox______else________editor_add_child_spinbox________TYPE_STRING_____if_prop_has__usage___and_prop_usage____USAGE_FILE______editor___HBoxContainer_new____________var_line_edit____LineEdit_new_______line_edit_size_flags_horizontal___Control_SIZE_EXPAND_FILL_____editor_add_child_line_edit___________var_exts____PackedStringArray_______if_prop_has__exts_________exts___PackedStringArray_prop_exts___________var_load_button____Button_new_______load_button_text_____________load_button_pressed_connect__on_ask_load_file_bind_key__exts_______editor_add_child_load_button___________line_edit_text_submitted_connect__property_edited_bind_key_______getter___line_edit_get_text_____setter___line_edit_set_text_________else______editor___LineEdit_new_______editor_text_submitted_connect__property_edited_bind_key_______getter___editor_get_text_____setter___editor_set_text______TYPE_COLOR_____editor___ColorPickerButton_new______editor_color_changed_connect__property_edited_bind_key______getter___editor_get_pick_color____setter___editor_set_pick_color_______TYPE_BOOL_____editor___CheckBox_new______editor_toggled_connect__property_edited_bind_key______getter___editor_is_pressed____setter___editor_set_pressed______TYPE_OBJECT_______TODO_How_do_I_even_check_inheritance_if_I_work_on_the_class_themselves__not_instances_____if_prop_object_type____Resource______editor___HBoxContainer_new____________var_label____Label_new_______label_text____null______label_size_flags_horizontal___Control_SIZE_EXPAND_FILL_____label_clip_text___true_____label_horizontal_alignment___HORIZONTAL_ALIGNMENT_RIGHT_____editor_add_child_label___________var_load_button____Button_new_______load_button_text____Load_________load_button_pressed_connect__on_ask_load_texture_bind_key_______editor_add_child_load_button_______var_clear_button____Button_new_______clear_button_text____Clear______clear_button_pressed_connect__on_ask_clear_texture_bind_key_______editor_add_child_clear_button___________ed___HT_InspectorResourceEditor_new_______ed_label___label_____getter___ed_get_value_____setter___ed_set_value______TYPE_VECTOR2_____editor___HBoxContainer_new_______ed___HT_InspectorVectorEditor_new_______var_xlabel____Label_new______xlabel_text____x_____editor_add_child_xlabel_____var_xed____SpinBox_new______xed_size_flags_horizontal___Control_SIZE_EXPAND_FILL____xed_step___0_01____xed_min_value____10000____xed_max_value___10000______TODO_This_will_fire_twice__for_each_coordinate___hmmm_______xed_value_changed_connect_ed__component_changed_bind_0______editor_add_child_xed_________var_ylabel____Label_new______ylabel_text____y_____editor_add_child_ylabel_____var_yed___SpinBox_new______yed_size_flags_horizontal___Control_SIZE_EXPAND_FILL____yed_step___0_01____yed_min_value____10000____yed_max_value___10000____yed_value_changed_connect_ed__component_changed_bind_1______editor_add_child_yed_________ed_xed___xed____ed_yed___yed____ed_value_changed_connect__property_edited_bind_key______getter___ed_get_value____setter___ed_set_value____________editor___Label_new______editor_text_____not_editable______getter____dummy_getter____setter____dummy_setter____if_not_editor_is_CheckButton_____editor_size_flags_horizontal___Control_SIZE_EXPAND_FILL____if_ed____null______Default___ed___HT_InspectorEditor_new____ed_control___editor__ed_getter___getter__ed_setter___setter____return_ed___static_func__setup_range_control_range_control__Range__prop__Dictionary_____void___if_prop_type____TYPE_INT____range_control_step___1___range_control_rounded___true__else____range_control_step___0_1__if_prop_has__range______range_control_min_value___prop_range_min___range_control_max_value___prop_range_max___if_prop_range_has__step_______range_control_step___prop_range_step__else______Where_is_INT_MAX_____range_control_min_value____0x7fffffff___range_control_max_value___0x7fffffff___func__property_edited_value__Variant__key__String_____void___if__edit_signal____property_changed_emit_key__value____func__randomize_property_pressed_key__String_____void___var_prop____prototype_key___var_v___0______TODO_Support_range_step__match_prop_type____TYPE_INT_____if_prop_has__range________v___randi______prop_range_max___prop_range_min____prop_range_min____else______v___randi_____0x7fffffff___TYPE_FLOAT_____if_prop_has__range________v___randf_range_prop_range_min__prop_range_max_____else______v___randf_______editors_key__setter_call_v____func__dummy_getter______void___pass___func__dummy_setter__unused_v__Variant_____void_____TODO_Could_use_extra_data_to_store_the_value_anyways___pass___func__on_ask_load_texture_key__String_____void____open_file_dialog_____png___PNG_files_____on_texture_selected_bind_key______FileDialog_ACCESS_RESOURCES____func__open_file_dialog_filters__Array__callback__Callable__access__int_____void____file_dialog_access___access___file_dialog_clear_filters____for_filter_in_filters_____file_dialog_add_filter_filter______Can_t_just_use_one_shot_signals_because_the_dialog_could_be_closed_without_choosing_a_file______if_not__file_dialog_file_selected_is_connected_callback_______file_dialog_file_selected_connect_callback__Object_CONNECT_ONE_SHOT____file_dialog_file_selected_connect_callback______file_dialog_popup_centered_ratio_0_7____func__on_file_dialog_visibility_changed______void___if__file_dialog_visible____false______Disconnect_listeners_automatically______so_we_can_re_use_the_same_dialog_with_different_listeners___var_cons____file_dialog_get_signal_connection_list__file_selected_____for_con_in_cons______file_dialog_file_selected_disconnect_con_callable____func__on_texture_selected_path__String__key__String_____void___var_tex___load_path___if_tex____null____return__var_ed__HT_InspectorEditor____editors_key___ed_setter_call_tex____property_edited_tex__key____func__on_ask_clear_texture_key__String_____void___var_ed__HT_InspectorEditor____editors_key___ed_setter_call_null____property_edited_null__key____func__on_ask_load_file_key__String__exts__PackedStringArray_____void___var_filters________for_ext_in_exts____filters_append_str_______ext_________ext_to_upper______files______open_file_dialog_filters___on_file_selected_bind_key___FileDialog_ACCESS_FILESYSTEM____func__on_file_selected_path__String__key__String_____void___var_ed__HT_InspectorEditor____editors_key___ed_setter : Node3D
+[Tool]
+public partial class HTInspector : Control
 {
-    [Signal] public delegate void property_changed();
-    [Signal] public delegate void value_changed();
-    public void get_value()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_value(v: Resource)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void get_value()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_value(v: Vector2)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _component_changed(v: float, i: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _ready()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void clear_prototype()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void get_value(key: String)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void get_values()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_value(key: String, value: Variant)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_values(values: Dictionary)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_prototype(proto: Dictionary)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void trigger_all_modified()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_property_enabled(prop_name: String, enabled: bool)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _make_editor(key: String, prop: Dictionary)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _property_edited(value: Variant, key: String)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _randomize_property_pressed(key: String)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _dummy_getter()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _dummy_setter(_unused_v: Variant)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_ask_load_texture(key: String)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _open_file_dialog(filters: Array, callback: Callable, access: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_file_dialog_visibility_changed()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_texture_selected(path: String, key: String)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_ask_clear_texture(key: String)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_ask_load_file(key: String, exts: PackedStringArray)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_file_selected(path: String, key: String)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
+	private const string USAGE_FILE = "file";
+	private const string USAGE_ENUM = "enum";
+
+	[Signal]
+	public delegate void PropertyChangedEventHandler(string key, Variant value);
+
+	// Used for most simple types
+	public partial class HTInspectorEditor : GodotObject
+	{
+		public Control control = null;
+		public Callable getter;
+		public Callable setter;
+		public Label key_label = null;
+	}
+
+	// Used when the control cannot hold the actual value
+	public partial class HTInspectorResourceEditor : HTInspectorEditor
+	{
+		public Resource value = null;
+		public Label label = null;
+
+		public Resource GetValue() => value;
+
+		public void SetValue(Resource v)
+		{
+			value = v;
+			label.Text = v == null ? "null" : v.ResourcePath;
+		}
+	}
+
+	public partial class HTInspectorVectorEditor : HTInspectorEditor
+	{
+		[Signal]
+		public delegate void ValueChangedEventHandler(Vector2 v);
+
+		public Vector2 value = Vector2.Zero;
+		public SpinBox xed = null;
+		public SpinBox yed = null;
+
+		public Vector2 GetValue() => value;
+
+		public void SetValue(Vector2 v)
+		{
+			xed.Value = v.X;
+			yed.Value = v.Y;
+			value = v;
+		}
+
+		public void ComponentChanged(float val, int i)
+		{
+			if (i == 0) value.X = val;
+			else value.Y = val;
+			EmitSignal(SignalName.ValueChanged, value);
+		}
+	}
+
+	private Dictionary _prototype = null;
+	private bool _editSignal = true;
+	private Dictionary _editors = new Dictionary();
+
+	private GridContainer _gridContainer;
+	private FileDialog _fileDialog;
+
+	public override void _Ready()
+	{
+		_gridContainer = GetNode<GridContainer>("GridContainer");
+		_fileDialog = GetNode<FileDialog>("OpenFileDialog");
+		_fileDialog.VisibilityChanged += OnFileDialogVisibilityChanged;
+	}
+
+	public void ClearPrototype()
+	{
+		_editors.Clear();
+		int i = _gridContainer.GetChildCount() - 1;
+		while (i >= 0)
+		{
+			var child = _gridContainer.GetChild(i);
+			_gridContainer.RemoveChild(child);
+			child.CallDeferred(GodotObject.MethodName.Free);
+			i--;
+		}
+		_prototype = null;
+	}
+
+	public Variant GetValue(string key)
+	{
+		var editor = (HTInspectorEditor)_editors[key];
+		return editor.getter.Call();
+	}
+
+	public Dictionary GetValues()
+	{
+		var values = new Dictionary();
+		foreach (var key in _editors.Keys)
+		{
+			var editor = (HTInspectorEditor)_editors[key];
+			values[key] = editor.getter.Call();
+		}
+		return values;
+	}
+
+	public void SetValue(string key, Variant value)
+	{
+		var editor = (HTInspectorEditor)_editors[key];
+		editor.setter.Call(value);
+	}
+
+	public void SetValues(Dictionary values)
+	{
+		foreach (var key in values.Keys)
+		{
+			if (_editors.ContainsKey(key))
+			{
+				var editor = (HTInspectorEditor)_editors[key];
+				editor.setter.Call(values[key]);
+			}
+		}
+	}
+
+	public void SetPrototype(Dictionary proto)
+	{
+		ClearPrototype();
+
+		foreach (var key in proto.Keys)
+		{
+			string keyStr = (string)key;
+			var prop = (Dictionary)proto[key];
+
+			var label = new Label();
+			label.Text = System.Globalization.CultureInfo.CurrentCulture.TextInfo
+				.ToTitleCase(keyStr.Replace("_", " "));
+			_gridContainer.AddChild(label);
+
+			var editor = MakeEditor(keyStr, prop);
+			editor.key_label = label;
+
+			if (prop.ContainsKey("default_value"))
+				editor.setter.Call(prop["default_value"]);
+
+			_editors[key] = editor;
+
+			if (prop.ContainsKey("enabled"))
+				SetPropertyEnabled(keyStr, (bool)prop["enabled"]);
+
+			_gridContainer.AddChild(editor.control);
+		}
+
+		_prototype = proto;
+	}
+
+	public void SetPropertyEnabled(string propName, bool enabled)
+	{
+		var ed = (HTInspectorEditor)_editors[propName];
+
+		if (ed.control is BaseButton btn)
+			btn.Disabled = !enabled;
+		else if (ed.control is SpinBox sb)
+			sb.Editable = enabled;
+		else if (ed.control is LineEdit le)
+			le.Editable = enabled;
+
+		var col = ed.key_label.Modulate;
+		col.A = enabled ? 1.0f : 0.5f;
+		ed.key_label.Modulate = col;
+	}
+
+	private HTInspectorEditor MakeEditor(string key, Dictionary prop)
+	{
+		HTInspectorEditor ed = null;
+		Control editor = null;
+		Callable getter = default;
+		Callable setter = default;
+
+		var propType = (Variant.Type)(int)prop["type"];
+
+		switch (propType)
+		{
+			case Variant.Type.Int:
+			case Variant.Type.Float:
+				Control pre = null;
+				if (prop.ContainsKey("randomizable") && (bool)prop["randomizable"])
+				{
+					editor = new HBoxContainer();
+					pre = new Button();
+					((Button)pre).Pressed += () => RandomizePropertyPressed(key);
+					((Button)pre).Text = "Randomize";
+					editor.AddChild(pre);
+				}
+
+				if (propType == Variant.Type.Int
+					&& prop.ContainsKey("usage")
+					&& (string)prop["usage"] == USAGE_ENUM)
+				{
+					var optionButton = new OptionButton();
+					var enumItems = (GodotArray)prop["enum_items"];
+					for (int i = 0; i < enumItems.Count; i++)
+					{
+						var item = (GodotArray)enumItems[i];
+						var value = (int)item[0];
+						var text = (string)item[1];
+						optionButton.AddItem(text, value);
+					}
+					getter = new Callable(optionButton, OptionButton.MethodName.GetSelectedId);
+					setter = Callable.From<int>((int id) =>
+					{
+						int idx = optionButton.GetItemIndex(id);
+						if (idx >= 0) optionButton.Select(idx);
+					});
+					optionButton.ItemSelected += (long _) => PropertyEdited(optionButton.GetSelectedId(), key);
+					editor = optionButton;
+				}
+				else
+				{
+					var spinbox = new SpinBox();
+					spinbox.CustomMinimumSize = new Vector2(120, 16);
+					SetupRangeControl(spinbox, prop);
+					spinbox.ValueChanged += (double _) => PropertyEdited(spinbox.Value, key);
+					getter = new Callable(spinbox, SpinBox.MethodName.GetValue);
+					setter = new Callable(spinbox, SpinBox.MethodName.SetValue);
+
+					bool showSlider = prop.ContainsKey("range")
+						&& !(prop.ContainsKey("slidable") && !(bool)prop["slidable"]);
+
+					if (showSlider)
+					{
+						if (editor == null)
+							editor = new HBoxContainer();
+						var slider = new HSlider();
+						slider.CustomMinimumSize = new Vector2(32, 16);
+						SetupRangeControl(slider, prop);
+						slider.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+						spinbox.Share(slider);
+						editor.AddChild(slider);
+						editor.AddChild(spinbox);
+					}
+					else
+					{
+						spinbox.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+						if (editor == null)
+							editor = spinbox;
+						else
+							editor.AddChild(spinbox);
+					}
+				}
+				break;
+
+			case Variant.Type.String:
+				if (prop.ContainsKey("usage") && (string)prop["usage"] == USAGE_FILE)
+				{
+					editor = new HBoxContainer();
+					var lineEdit = new LineEdit();
+					lineEdit.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+					editor.AddChild(lineEdit);
+
+					var exts = new string[0];
+					if (prop.ContainsKey("exts"))
+					{
+						var extArr = (GodotArray)prop["exts"];
+						exts = new string[extArr.Count];
+						for (int i = 0; i < extArr.Count; i++)
+							exts[i] = (string)extArr[i];
+					}
+
+					var loadButton = new Button();
+					loadButton.Text = "...";
+					loadButton.Pressed += () => OnAskLoadFile(key, exts);
+					editor.AddChild(loadButton);
+
+					lineEdit.TextSubmitted += (string _) => PropertyEdited(lineEdit.Text, key);
+					getter = new Callable(lineEdit, LineEdit.MethodName.GetText);
+					setter = new Callable(lineEdit, LineEdit.MethodName.SetText);
+				}
+				else
+				{
+					var lineEdit = new LineEdit();
+					lineEdit.TextSubmitted += (string _) => PropertyEdited(lineEdit.Text, key);
+					getter = new Callable(lineEdit, LineEdit.MethodName.GetText);
+					setter = new Callable(lineEdit, LineEdit.MethodName.SetText);
+					editor = lineEdit;
+				}
+				break;
+
+			case Variant.Type.Color:
+				var cpb = new ColorPickerButton();
+				cpb.ColorChanged += (Color _) => PropertyEdited(cpb.Color, key);
+				getter = new Callable(cpb, ColorPickerButton.MethodName.GetPickColor);
+				setter = new Callable(cpb, ColorPickerButton.MethodName.SetPickColor);
+				editor = cpb;
+				break;
+
+			case Variant.Type.Bool:
+				var checkbox = new CheckBox();
+				checkbox.Toggled += (bool _) => PropertyEdited(checkbox.ButtonPressed, key);
+				getter = new Callable(checkbox, CheckBox.MethodName.IsPressed);
+				setter = new Callable(checkbox, CheckBox.MethodName.SetPressed);
+				editor = checkbox;
+				break;
+
+			case Variant.Type.Object:
+				editor = new HBoxContainer();
+				var resLabel = new Label();
+				resLabel.Text = "null";
+				resLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+				resLabel.ClipText = true;
+				resLabel.HorizontalAlignment = HorizontalAlignment.Right;
+				editor.AddChild(resLabel);
+
+				var loadButton2 = new Button();
+				loadButton2.Text = "Load...";
+				loadButton2.Pressed += () => OnAskLoadTexture(key);
+				editor.AddChild(loadButton2);
+
+				var clearButton = new Button();
+				clearButton.Text = "Clear";
+				clearButton.Pressed += () => OnAskClearTexture(key);
+				editor.AddChild(clearButton);
+
+				ed = new HTInspectorResourceEditor();
+				((HTInspectorResourceEditor)ed).label = resLabel;
+				getter = new Callable(ed, nameof(HTInspectorResourceEditor.GetValue));
+				setter = new Callable(ed, nameof(HTInspectorResourceEditor.SetValue));
+				break;
+
+			case Variant.Type.Vector2:
+				editor = new HBoxContainer();
+				ed = new HTInspectorVectorEditor();
+
+				var xlabel = new Label();
+				xlabel.Text = "x";
+				editor.AddChild(xlabel);
+				var xed = new SpinBox();
+				xed.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+				xed.Step = 0.01;
+				xed.MinValue = -10000;
+				xed.MaxValue = 10000;
+				var vecEditor = (HTInspectorVectorEditor)ed;
+				xed.ValueChanged += (double v) => vecEditor.ComponentChanged((float)v, 0);
+				editor.AddChild(xed);
+
+				var ylabel = new Label();
+				ylabel.Text = "y";
+				editor.AddChild(ylabel);
+				var yed = new SpinBox();
+				yed.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+				yed.Step = 0.01;
+				yed.MinValue = -10000;
+				yed.MaxValue = 10000;
+				yed.ValueChanged += (double v) => vecEditor.ComponentChanged((float)v, 1);
+				editor.AddChild(yed);
+
+				vecEditor.xed = xed;
+				vecEditor.yed = yed;
+				vecEditor.ValueChanged += (Vector2 v) => PropertyEdited(v, key);
+				getter = new Callable(ed, nameof(HTInspectorVectorEditor.GetValue));
+				setter = new Callable(ed, nameof(HTInspectorVectorEditor.SetValue));
+				break;
+
+			default:
+				editor = new Label();
+				((Label)editor).Text = "<not editable>";
+				getter = new Callable(this, MethodName.DummyGetter);
+				setter = new Callable(this, MethodName.DummySetter);
+				break;
+		}
+
+		if (!(editor is CheckButton))
+		{
+			editor.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+		}
+
+		if (ed == null)
+		{
+			ed = new HTInspectorEditor();
+		}
+		ed.control = editor;
+		ed.getter = getter;
+		ed.setter = setter;
+
+		return ed;
+	}
+
+	private static void SetupRangeControl(Godot.Range rangeControl, Dictionary prop)
+	{
+		var propType = (Variant.Type)(int)prop["type"];
+
+		if (propType == Variant.Type.Int)
+		{
+			rangeControl.Step = 1;
+			rangeControl.Rounded = true;
+		}
+		else
+		{
+			rangeControl.Step = 0.1;
+		}
+
+		if (prop.ContainsKey("range"))
+		{
+			var rangeDict = (Dictionary)prop["range"];
+			rangeControl.MinValue = (double)rangeDict["min"];
+			rangeControl.MaxValue = (double)rangeDict["max"];
+			if (rangeDict.ContainsKey("step"))
+				rangeControl.Step = (double)rangeDict["step"];
+		}
+		else
+		{
+			rangeControl.MinValue = -0x7fffffff;
+			rangeControl.MaxValue = 0x7fffffff;
+		}
+	}
+
+	private void PropertyEdited(Variant value, string key)
+	{
+		if (_editSignal)
+		{
+			EmitSignal(SignalName.PropertyChanged, key, value);
+		}
+	}
+
+	private void RandomizePropertyPressed(string key)
+	{
+		var prop = (Dictionary)_prototype[key];
+		Variant v = new Variant();
+
+		var propType = (Variant.Type)(int)prop["type"];
+
+		switch (propType)
+		{
+			case Variant.Type.Int:
+				if (prop.ContainsKey("range"))
+				{
+					var rangeDict = (Dictionary)prop["range"];
+					int min = (int)rangeDict["min"];
+					int max = (int)rangeDict["max"];
+					v = (int)(GD.Randi() % (uint)(max - min)) + min;
+				}
+				else
+				{
+					v = (int)(GD.Randi() - 0x7fffffff);
+				}
+				break;
+			case Variant.Type.Float:
+				if (prop.ContainsKey("range"))
+				{
+					var rangeDict = (Dictionary)prop["range"];
+					float min = (float)rangeDict["min"];
+					float max = (float)rangeDict["max"];
+					v = GD.RandRange(min, max);
+				}
+				else
+				{
+					v = GD.Randf();
+				}
+				break;
+		}
+
+		((HTInspectorEditor)_editors[key]).setter.Call(v);
+	}
+
+	private Variant DummyGetter() => default;
+	private void DummySetter(Variant _unused) { }
+
+	private void OnAskLoadTexture(string key)
+	{
+		var filters = new GodotArray { "*.png ; PNG files" };
+		OpenFileDialog(filters, new Callable(this, MethodName.OnTextureSelected), FileDialog.AccessEnum.Resources, key);
+	}
+
+	private void OpenFileDialog(GodotArray filters, Callable callback, FileDialog.AccessEnum access, string key = "")
+	{
+		_fileDialog.Access = access;
+		_fileDialog.ClearFilters();
+		foreach (var filter in filters)
+		{
+			_fileDialog.AddFilter((string)filter);
+		}
+		_fileDialog.FileSelected += (string path) => callback.Call(path, key);
+		_fileDialog.PopupCenteredRatio(0.7f);
+	}
+
+	private void OnFileDialogVisibilityChanged()
+	{
+		if (!_fileDialog.Visible)
+		{
+			var cons = _fileDialog.GetSignalConnectionList("file_selected");
+			foreach (var con in cons)
+			{
+				var conDict = (Dictionary)con;
+				_fileDialog.Disconnect("file_selected", (Callable)conDict["callable"]);
+			}
+		}
+	}
+
+	private void OnTextureSelected(string path, string key)
+	{
+		var tex = GD.Load<Texture2D>(path);
+		if (tex == null)
+			return;
+		var ed = (HTInspectorEditor)_editors[key];
+		ed.setter.Call(tex);
+		PropertyEdited(tex, key);
+	}
+
+	private void OnAskClearTexture(string key)
+	{
+		var ed = (HTInspectorEditor)_editors[key];
+		ed.setter.Call(default(Variant));
+		PropertyEdited(default, key);
+	}
+
+	private void OnAskLoadFile(string key, string[] exts)
+	{
+		var filters = new GodotArray();
+		foreach (var ext in exts)
+		{
+			filters.Add($"*.{ext} ; {ext.ToUpper()} files");
+		}
+		OpenFileDialog(filters, new Callable(this, MethodName.OnFileSelected), FileDialog.AccessEnum.Filesystem, key);
+	}
+
+	private void OnFileSelected(string path, string key)
+	{
+		var ed = (HTInspectorEditor)_editors[key];
+		ed.setter.Call(path);
+		PropertyEdited(path, key);
+	}
 }

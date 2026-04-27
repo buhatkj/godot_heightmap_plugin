@@ -1,18 +1,22 @@
 using Godot;
-using System;
+using Godot.Collections;
 
-public partial class 17763_ : Node3D
+
+[Tool]
+public partial class HTProgressWindow : AcceptDialog
 {
-    public void _init()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _show_progress(message: String, progress: float)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void handle_progress(info: Dictionary)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-}
+	private ProgressBar _progressBar;
+
+	public HTProgressWindow()
+	{
+		GetOkButton().Hide();
+	}
+
+	public override void _Ready()
+	{
+		_progressBar = GetNode<ProgressBar>("VBoxContainer/ProgressBar");
+	}
+
+	private void ShowProgress(string message, float progress)
+	{
+		Title = mess

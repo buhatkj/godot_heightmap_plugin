@@ -1,110 +1,288 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 
-public partial class _200_0_____if_position_distance_to__prev_position_____frequency_distance____return_false__var_now____Time_get_ticks_msec____if__now____prev_time_ms_____frequency_time_ms____return_false___prev_position___position___prev_time_ms___now____for_painter_index_in_len_painters_____var_painter___HT_Painter___painters_painter_index_______if__random_rotation_____painter_set_brush_rotation_randf_range__PI__PI_____else_____painter_set_brush_rotation_0_0_____painter_set_brush_texture__shapes__shape_index_____painter_set_brush_size__size_______if__pressure_enabled_____painter_set_brush_scale_lerpf_1_0__pressure___pressure_over_scale______painter_set_brush_opacity__opacity___lerpf_1_0__pressure___pressure_over_opacity_____else_____painter_set_brush_scale_1_0_____painter_set_brush_opacity__opacity________painter : Node3D
+[Tool]
+public partial class HTBrush : Resource
 {
-    [Signal] public delegate void size_changed();
-    [Signal] public delegate void opacity_changed();
-    [Signal] public delegate void shapes_changed();
-    [Signal] public delegate void shape_index_changed();
-    public void set_size(size: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void get_size()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_opacity(opacity: float)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void get_opacity()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_random_rotation_enabled(enabled: bool)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void is_random_rotation_enabled()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_pressure_enabled(enabled: bool)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void is_pressure_enabled()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_pressure_over_scale(amount: float)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void get_pressure_over_scale()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_pressure_over_opacity(amount: float)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void get_pressure_over_opacity()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_frequency_distance(d: float)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void get_frequency_distance()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_frequency_time_ms(t: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void get_frequency_time_ms()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_shapes(shapes: Array[Texture2D])
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void get_shapes()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void get_shape(i: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void get_shape_index()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_shape_index(i: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_shape_cycling_enabled(enable: bool)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void is_shape_cycling_enabled()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void configure_paint_input(painters: Array[HT_Painter], position: Vector2, pressure: float)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void on_paint_end()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
+	public const string SHAPES_DIR = "addons/zylann.hterrain/tools/brush/shapes";
+	public const string DEFAULT_BRUSH_TEXTURE_PATH = SHAPES_DIR + "/round2.exr";
+
+	// Reasonable size for sliders to be usable
+	public const int MIN_SIZE_FOR_SLIDERS = 2;
+	public const int MAX_SIZE_FOR_SLIDERS = 500;
+	public const int MIN_OPACITY_FOR_SLIDERS = 0;
+	public const int MAX_OPACITY_FOR_SLIDERS = 100;
+	// Absolute size limit. Terrains can't be larger than that, and it will be very slow to paint
+	public const int MAX_SIZE = 4000;
+
+	[Signal]
+	public delegate void SizeChangedEventHandler(int newSize);
+
+	[Signal]
+	public delegate void OpacityChangedEventHandler(float newOpacity);
+
+	[Signal]
+	public delegate void ShapesChangedEventHandler();
+
+	[Signal]
+	public delegate void ShapeIndexChangedEventHandler();
+
+	private int _size = 32;
+	private float _opacity = 1.0f;
+	private bool _randomRotation = false;
+	private bool _pressureEnabled = false;
+	private float _pressureOverScale = 0.5f;
+	private float _pressureOverOpacity = 0.5f;
+	private float _frequencyDistance = 0.0f;
+	private int _frequencyTimeMs = 0;
+	private Texture2D[] _shapes = new Texture2D[0];
+
+	private int _shapeIndex = 0;
+	private bool _shapeCyclingEnabled = false;
+	private Vector2 _prevPosition = new Vector2(-999, -999);
+	private ulong _prevTimeMs = 0;
+
+	public void SetSize(int size)
+	{
+		if (size < 1)
+		{
+			size = 1;
+		}
+		if (size != _size)
+		{
+			_size = size;
+			EmitSignal(SignalName.SizeChanged, _size);
+		}
+	}
+
+	public int GetSize()
+	{
+		return _size;
+	}
+
+	public void SetOpacity(float opacity)
+	{
+		var newOpacity = Mathf.Clamp(opacity, 0.0f, 1.0f);
+
+		if (newOpacity != _opacity)
+		{
+			_opacity = newOpacity;
+			EmitSignal(SignalName.OpacityChanged, _opacity);
+		}
+	}
+
+	public float GetOpacity()
+	{
+		return _opacity;
+	}
+
+	public void SetRandomRotationEnabled(bool enabled)
+	{
+		_randomRotation = enabled;
+	}
+
+	public bool IsRandomRotationEnabled()
+	{
+		return _randomRotation;
+	}
+
+	public void SetPressureEnabled(bool enabled)
+	{
+		_pressureEnabled = enabled;
+	}
+
+	public bool IsPressureEnabled()
+	{
+		return _pressureEnabled;
+	}
+
+	public void SetPressureOverScale(float amount)
+	{
+		_pressureOverScale = Mathf.Clamp(amount, 0.0f, 1.0f);
+	}
+
+	public float GetPressureOverScale()
+	{
+		return _pressureOverScale;
+	}
+
+	public void SetPressureOverOpacity(float amount)
+	{
+		_pressureOverOpacity = Mathf.Clamp(amount, 0.0f, 1.0f);
+	}
+
+	public float GetPressureOverOpacity()
+	{
+		return _pressureOverOpacity;
+	}
+
+	public void SetFrequencyDistance(float d)
+	{
+		_frequencyDistance = Mathf.Max(d, 0.0f);
+	}
+
+	public float GetFrequencyDistance()
+	{
+		return _frequencyDistance;
+	}
+
+	public void SetFrequencyTimeMs(int t)
+	{
+		if (t < 0)
+		{
+			t = 0;
+		}
+		_frequencyTimeMs = t;
+	}
+
+	public int GetFrequencyTimeMs()
+	{
+		return _frequencyTimeMs;
+	}
+
+	public void SetShapes(Texture2D[] shapes)
+	{
+		GD.AssertMsg(shapes.Length >= 1, "Must have at least one shape");
+		foreach (var s in shapes)
+		{
+			GD.AssertMsg(s != null, "Shape must not be null");
+			GD.AssertMsg(s is Texture2D, "Shape must be Texture2D");
+		}
+		_shapes = new Texture2D[shapes.Length];
+		Array.Copy(shapes, _shapes, shapes.Length);
+		if (_shapeIndex >= _shapes.Length)
+		{
+			_shapeIndex = _shapes.Length - 1;
+		}
+		EmitSignal(SignalName.ShapesChanged);
+	}
+
+	public Texture2D[] GetShapes()
+	{
+		var copy = new Texture2D[_shapes.Length];
+		Array.Copy(_shapes, copy, _shapes.Length);
+		return copy;
+	}
+
+	public Texture2D GetShape(int i)
+	{
+		return _shapes[i];
+	}
+
+	public int GetShapeIndex()
+	{
+		return _shapeIndex;
+	}
+
+	public void SetShapeIndex(int i)
+	{
+		GD.AssertMsg(i >= 0, "Shape index must be >= 0");
+		GD.AssertMsg(i < _shapes.Length, "Shape index must be < shape count");
+		_shapeIndex = i;
+		EmitSignal(SignalName.ShapeIndexChanged);
+	}
+
+	public void SetShapeCyclingEnabled(bool enable)
+	{
+		_shapeCyclingEnabled = enable;
+	}
+
+	public bool IsShapeCyclingEnabled()
+	{
+		return _shapeCyclingEnabled;
+	}
+
+	public static Texture2D LoadShapeFromImageFile(string fpath, HTLoggerBase logger, int retries = 1)
+	{
+		var im = new Image();
+		var err = im.Load(ProjectSettings.GlobalizePath(fpath));
+		if (err != Error.Ok)
+		{
+			if (retries > 0)
+			{
+				// TODO There is a bug with Godot randomly being unable to load images.
+				// See https://github.com/Zylann/godot_heightmap_plugin/issues/219
+				// Attempting to workaround this by retrying (I suspect it's because of non-initialized
+				// variable in Godot's C++ code...)
+				logger.Error($"Could not load image at '{fpath}', error {HTErrors.GetMessage((int)err)}. Retrying...");
+				return LoadShapeFromImageFile(fpath, logger, retries - 1);
+			}
+			else
+			{
+				logger.Error($"Could not load image at '{fpath}', error {HTErrors.GetMessage((int)err)}");
+				return null;
+			}
+		}
+		var tex = ImageTexture.CreateFromImage(im);
+		return tex;
+	}
+
+	// Call this while handling mouse or pen input.
+	// If it returns false, painting should not run.
+	public bool ConfigurePaintInput(HTPainter[] painters, Vector2 position, float pressure)
+	{
+		GD.AssertMsg(_shapes.Length != 0, "Must have at least one shape");
+
+		// DEBUG
+		//pressure = 0.5f + 0.5f * Mathf.Sin(OS.GetTicksMsec() / 200.0f);
+
+		if (position.DistanceTo(_prevPosition) < _frequencyDistance)
+		{
+			return false;
+		}
+		var now = Time.GetTicksMsec();
+		if ((now - _prevTimeMs) < _frequencyTimeMs)
+		{
+			return false;
+		}
+		_prevPosition = position;
+		_prevTimeMs = now;
+
+		for (int painterIndex = 0; painterIndex < painters.Length; painterIndex++)
+		{
+			var painter = painters[painterIndex];
+
+			if (_randomRotation)
+			{
+				painter.SetBrushRotation(GD.Randf() * Mathf.Tau - Mathf.Pi);
+			}
+			else
+			{
+				painter.SetBrushRotation(0.0f);
+			}
+
+			painter.SetBrushTexture(_shapes[_shapeIndex]);
+			painter.SetBrushSize(_size);
+
+			if (_pressureEnabled)
+			{
+				painter.SetBrushScale(Mathf.Lerp(1.0f, pressure, _pressureOverScale));
+				painter.SetBrushOpacity(_opacity * Mathf.Lerp(1.0f, pressure, _pressureOverOpacity));
+			}
+			else
+			{
+				painter.SetBrushScale(1.0f);
+				painter.SetBrushOpacity(_opacity);
+			}
+		}
+
+		if (_shapeCyclingEnabled)
+		{
+			_shapeIndex += 1;
+			if (_shapeIndex >= _shapes.Length)
+			{
+				_shapeIndex = 0;
+			}
+		}
+
+		return true;
+	}
+
+	// Call this when the user releases the pen or mouse button
+	public void OnPaintEnd()
+	{
+		_prevPosition = new Vector2(-999, -999);
+		_prevTimeMs = 0;
+	}
 }

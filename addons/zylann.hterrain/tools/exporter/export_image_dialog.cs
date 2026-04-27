@@ -1,70 +1,77 @@
 using Godot;
-using System;
+using System.Collections.Generic;
 
-public partial class ____format__fpath__HT_Errors_get_message_err_______func__on_CancelButton_pressed______void___hide_____func__on_ExportButton_pressed______void___if__export______hide____if__show_in_explorer_checkbox_button_pressed____OS_shell_open__output_path_line_edit_text_strip_edges___get_base_dir______func__on_HeightmapPathLineEdit_text_changed_new_text__String_____void____export_button_disabled____new_text_strip_edges____________func__on_HeightmapPathBrowseButton_pressed______void____file_dialog : Node3D
+
+[Tool]
+public partial class HTExportImageDialog : AcceptDialog
 {
-    public void _init()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _ready()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void setup_dialogs(base_control: Control)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_terrain(terrain: HTerrain)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _exit_tree()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_FileDialog_file_selected(fpath: String)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _auto_adjust_height_range()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _export()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _update_file_extension()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _print_file_error(fpath: String, err: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_CancelButton_pressed()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_ExportButton_pressed()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_HeightmapPathLineEdit_text_changed(new_text: String)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_HeightmapPathBrowseButton_pressed()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_FormatSelector_item_selected(_unused_id: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_HeightRangeAutoButton_pressed()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-}
+	private const int FormatRh = 0;
+	private const int FormatRf = 1;
+	private const int FormatR16 = 2;
+	private const int FormatR32 = 3;
+	private const int FormatPng8 = 4;
+	private const int FormatExrh = 5;
+	private const int FormatExrf = 6;
+	private const int FormatCount = 7;
+
+	private LineEdit _outputPathLineEdit;
+	private OptionButton _formatSelector;
+	private SpinBox _heightRangeMinSpinbox;
+	private SpinBox _heightRangeMaxSpinbox;
+	private Button _exportButton;
+	private CheckBox _showInExplorerCheckbox;
+
+	private HTerrain _terrain = null;
+	private EditorFileDialog _fileDialog = null;
+	private List<string> _formatNames = new();
+	private List<string> _formatExtensions = new();
+	private HTLogger _logger;
+
+	public HTExportImageDialog()
+	{
+		_logger = HTLogger.GetFor(this);
+		GetOkButton().Hide();
+	}
+
+	public override void _Ready()
+	{
+		_outputPathLineEdit = GetNode<LineEdit>("VB/Grid/OutputPath/HeightmapPathLineEdit");
+		_formatSelector = GetNode<OptionButton>("VB/Grid/FormatSelector");
+		_heightRangeMinSpinbox = GetNode<SpinBox>("VB/Grid/HeightRange/HeightRangeMin");
+		_heightRangeMaxSpinbox = GetNode<SpinBox>("VB/Grid/HeightRange/HeightRangeMax");
+		_exportButton = GetNode<Button>("VB/Buttons/ExportButton");
+		_showInExplorerCheckbox = GetNode<CheckBox>("VB/ShowInExplorerCheckbox");
+
+		_formatNames.Capacity = FormatCount;
+		_formatExtensions.Capacity = FormatCount;
+
+		_formatNames.Add("16-bit RAW float");
+		_formatNames.Add("32-bit RAW float");
+		_formatNames.Add("16-bit RAW int unsigned (little endian)");
+		_formatNames.Add("32-bit RAW int unsigned (little endian)");
+		_formatNames.Add("8-bit PNG greyscale");
+		_formatNames.Add("16-bit float greyscale EXR");
+		_formatNames.Add("32-bit float greyscale EXR");
+
+		_formatExtensions.Add("raw");
+		_formatExtensions.Add("raw");
+		_formatExtensions.Add("raw");
+		_formatExtensions.Add("raw");
+		_formatExtensions.Add("png");
+		_formatExtensions.Add("exr");
+		_formatExtensions.Add("exr");
+
+		if (!HTUtil.IsInEditedScene(this))
+		{
+			for (int i = 0; i < _formatNames.Count; i++)
+			{
+				_formatSelector.GetPopup().AddItem(_formatNames[i], i);
+			}
+		}
+	}
+
+	public void SetupDialogs(Control baseControl)
+	{
+		if (_fileDialog == null)
+		{
+			var fd = new Edito

@@ -1,35 +1,52 @@
 using Godot;
-using System;
 
-public partial class ___HT_Util_format_integer_s_triangles_____triangles_____func__on_Generate_pressed______void___var_stride____int__lod_spinbox_value___generate_selected : Node3D
+
+[Tool]
+public partial class HTGenerateMeshDialog : AcceptDialog
 {
-    [Signal] public delegate void generate_selected();
-    public void _init()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_terrain(terrain: HTerrain)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _notification(what: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_LODSpinBox_value_changed(_unused_value: float)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _update_preview()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_Generate_pressed()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_Cancel_pressed()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-}
+	[Signal]
+	public delegate void GenerateSelectedEventHandler(int lod);
+
+	private Label _previewLabel;
+	private SpinBox _lodSpinbox;
+	private HTerrain _terrain = null;
+
+	public HTGenerateMeshDialog()
+	{
+		GetOkButton().Hide();
+	}
+
+	public override void _Ready()
+	{
+		_previewLabel = GetNode<Label>("VBoxContainer/PreviewLabel");
+		_lodSpinbox = GetNode<SpinBox>("VBoxContainer/HBoxContainer/LODSpinBox");
+	}
+
+	public void SetTerrain(HTerrain terrain)
+	{
+		_terrain = terrain;
+	}
+
+	public override void _Notification(int what)
+	{
+		if (what == NotificationVisibilityChanged)
+		{
+			if (Visible && _terrain != null)
+			{
+				UpdatePreview();
+			}
+		}
+	}
+
+	private void OnLodSpinBoxValueChanged(float unusedValue)
+	{
+		UpdatePreview();
+	}
+
+	private void UpdatePreview()
+	{
+		if (_terrain == null || _terrain.GetData() == null)
+			return;
+
+		var resolution = _terrain.GetData().GetResolution();
+		var stride = (int)_lodSpin

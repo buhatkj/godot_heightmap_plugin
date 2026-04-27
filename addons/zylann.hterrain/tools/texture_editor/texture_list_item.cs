@@ -1,26 +1,87 @@
 using Godot;
-using System;
 
-public partial class Label___var__selected____false___func_set_text_text__String_____void____label_text___text___func_set_texture_texture__Texture__texture_layer__int_____void___if_texture_is_TextureLayered____var_mat____texture_rect_material___if_mat____null_or_not__mat_is_ShaderMaterial______mat___ShaderMaterial_new______mat_shader___HT_ColorSliceShader_____texture_rect_material___mat___mat_set_shader_parameter__u_texture_array___texture____mat_set_shader_parameter__u_index___texture_layer_____texture_rect_texture___load_DUMMY_TEXTURE_PATH___else_____texture_rect_texture___texture____texture_rect_material___HT_ColorMaterial___func__gui_input_event__InputEvent_____void___var_mb____event_as_InputEventMouseButton__if_mb____null____if_mb_pressed_____if_mb_button_index____MOUSE_BUTTON_LEFT______grab_focus_______set_selected_true__true______if_mb_double_click_________Don_t_do_this_at_home_________I_do_it_here_because_this_script_is_very_related_to_its_container_anyways_______get_parent___get_parent____on_item_activated_self____func_set_selected_selected__bool__notify__bool_____void___if_selected_____selected____return___selected___selected__queue_redraw____if__selected_____label_modulate___Color_0_0_0___else_____label_modulate___Color_1_1_1___if_notify____get_parent___get_parent____on_item_selected_self____func__draw______void___var_color___Color__if__selected____color___get_theme_color__accent_color____Editor____else____color___Color_0_0__0_0__0_0__0 : Node3D
+[Tool]
+public partial class HTTextureListItem : PanelContainer
 {
-    public void set_text(text: String)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_texture(texture: Texture, texture_layer: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _gui_input(event: InputEvent)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_selected(selected: bool, notify: bool)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _draw()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
+	private const string DummyTexturePath = "res://addons/zylann.hterrain/tools/icons/empty.png";
+
+	private TextureRect _textureRect;
+	private Label _label;
+	private bool _selected = false;
+
+	public override void _Ready()
+	{
+		_textureRect = GetNode<TextureRect>("VB/TextureRect");
+		_label = GetNode<Label>("VB/Label");
+	}
+
+	public void SetText(string text)
+	{
+		_label.Text = text;
+	}
+
+	public void SetTexture(Texture texture, int textureLayer)
+	{
+		if (texture is TextureLayered)
+		{
+			var mat = _textureRect.Material;
+			if (mat == null || !(mat is ShaderMaterial))
+			{
+				mat = new ShaderMaterial();
+				_textureRect.Material = mat;
+			}
+			var shaderMat = (ShaderMaterial)mat;
+			shaderMat.SetShaderParameter("u_texture_array", texture);
+			shaderMat.SetShaderParameter("u_index", textureLayer);
+			_textureRect.Texture = GD.Load<Texture2D>(DummyTexturePath);
+		}
+		else
+		{
+			_textureRect.Texture = texture as Texture2D;
+			_textureRect.Material = null;
+		}
+	}
+
+	public override void _GuiInput(InputEvent @event)
+	{
+		var mb = @event as InputEventMouseButton;
+		if (mb != null && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
+		{
+			GrabFocus();
+			SetSelected(true, true);
+			if (mb.DoubleClick)
+			{
+				GetParent<Container>().GetParent<Container>().Call(MethodName._on_item_activated, this);
+			}
+		}
+	}
+
+	public void SetSelected(bool selected, bool notify)
+	{
+		if (selected == _selected)
+		{
+			return;
+		}
+		_selected = selected;
+		QueueRedraw();
+		_label.Modulate = _selected ? Colors.Black : Colors.White;
+		if (notify)
+		{
+			GetParent<Container>().GetParent<Container>().Call(MethodName._on_item_selected, this);
+		}
+	}
+
+	public override void _Draw()
+	{
+		Color color;
+		if (_selected)
+		{
+			color = GetThemeColor("accent_color", "Editor");
+		}
+		else
+		{
+			color = new Color(0.0f, 0.0f, 0.0f, 0.5f);
+		}
+		DrawRect(new Rect2(Vector2.Zero, Size), color);
+	}
 }

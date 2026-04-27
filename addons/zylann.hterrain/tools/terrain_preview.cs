@@ -1,35 +1,33 @@
 using Godot;
-using System;
 
-public partial class _factor__min_distance__max_distance_______update_camera___ : Node3D
+
+[Tool]
+public partial class HTTerrainPreview : SubViewportContainer
 {
-    [Signal] public delegate void dragged();
-    public void _ready()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void setup(heights_texture: Texture2D, normals_texture: Texture2D)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_sea_visible(visible: bool)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_shadows_enabled(enabled: bool)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _update_camera()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void cleanup()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _gui_input(event: InputEvent)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-}
+	private const int PreviewMeshLod = 2;
+
+	[Signal]
+	public delegate void DraggedEventHandler(Vector2 relative, ulong buttonMask);
+
+	private SubViewport _viewport;
+	private MeshInstance3D _meshInstance;
+	private Camera3D _camera;
+	private DirectionalLight3D _light;
+	private Shader _shader;
+	private float _yaw = 0.0f;
+	private float _pitch = -Mathf.Pi / 6.0f;
+	private float _distance = 0.0f;
+	private float _defaultDistance = 0.0f;
+	private MeshInstance3D _seaOutline = null;
+	private MeshInstance3D _seaPlane = null;
+	private int _meshResolution = 0;
+
+	public override void _Ready()
+	{
+		if (_seaOutline == null)
+		{
+			var mesh = HTUtil.CreateWireframeCubeMesh();
+			var mat2 = new StandardMaterial3D();
+			mat2.ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded;
+			mat2.AlbedoColor = new Color(0, 0.5f, 1);
+			mesh.Surface

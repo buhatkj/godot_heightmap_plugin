@@ -1,36 +1,83 @@
 using Godot;
-using System;
 
-public partial class empty_png___signal_load_pressed_signal_clear_pressed____onready_var__label___Label____Label__onready_var__texture_rect___TextureRect____TextureRect___onready_var__buttons_______LoadButton____ClearButton____var__material___Material_var__is_empty____true___func_set_label_text__String_____void____label_text___text___func_set_texture_tex__Texture_____void___if_tex____null_____texture_rect_texture___load_EMPTY_TEXTURE_PATH_____texture_rect_material___null____is_empty___true__else_____texture_rect_texture___tex____texture_rect_material____material____is_empty___false___func_set_texture_tooltip_msg__String_____void____texture_rect_tooltip_text___msg___func__on_LoadButton_pressed______void___load_pressed_emit_____func__on_ClearButton_pressed______void___clear_pressed_emit_____func_set_material_mat__Material_____void____material___mat__if_not__is_empty_____texture_rect_material____material___func_set_enabled_enabled__bool_____void___for_b_in__buttons____b : Node3D
+[Tool]
+public partial class HTSourceFileItemEditor : Control
 {
-    [Signal] public delegate void load_pressed();
-    [Signal] public delegate void clear_pressed();
-    public void set_label(text: String)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_texture(tex: Texture)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_texture_tooltip(msg: String)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_LoadButton_pressed()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_ClearButton_pressed()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_material(mat: Material)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_enabled(enabled: bool)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
+	private const string EmptyTexturePath = "res://addons/zylann.hterrain/tools/icons/empty.png";
+
+	[Signal]
+	public delegate void LoadPressedEventHandler();
+
+	[Signal]
+	public delegate void ClearPressedEventHandler();
+
+	private Label _label;
+	private TextureRect _textureRect;
+	private Button[] _buttons;
+	private Material _material;
+	private bool _isEmpty = true;
+
+	public override void _Ready()
+	{
+		_label = GetNode<Label>("Label");
+		_textureRect = GetNode<TextureRect>("TextureRect");
+		_buttons = new[]
+		{
+			GetNode<Button>("LoadButton"),
+			GetNode<Button>("ClearButton")
+		};
+	}
+
+	public void SetLabel(string text)
+	{
+		_label.Text = text;
+	}
+
+	public void SetTexture(Texture tex)
+	{
+		if (tex == null)
+		{
+			_textureRect.Texture = GD.Load<Texture2D>(EmptyTexturePath);
+			_textureRect.Material = null;
+			_isEmpty = true;
+		}
+		else
+		{
+			_textureRect.Texture = tex as Texture2D;
+			_textureRect.Material = _material;
+			_isEmpty = false;
+		}
+	}
+
+	public void SetTextureTooltip(string msg)
+	{
+		_textureRect.TooltipText = msg;
+	}
+
+	private void _OnLoadButtonPressed()
+	{
+		EmitSignal(SignalName.LoadPressed);
+	}
+
+	private void _OnClearButtonPressed()
+	{
+		EmitSignal(SignalName.ClearPressed);
+	}
+
+	public void SetMaterial(Material mat)
+	{
+		_material = mat;
+		if (!_isEmpty)
+		{
+			_textureRect.Material = _material;
+		}
+	}
+
+	public void SetEnabled(bool enabled)
+	{
+		foreach (var b in _buttons)
+		{
+			b.Disabled = !enabled;
+		}
+	}
 }

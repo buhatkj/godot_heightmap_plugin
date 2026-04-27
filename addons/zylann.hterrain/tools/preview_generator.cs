@@ -1,18 +1,37 @@
 using Godot;
-using System;
+using Godot.Collections;
 
-public partial class _float_im_get_height_______var_mx____int_fx___normals_get_width_______var_my____int_fy___normals_get_height________var_n_____decode_normal_normals_get_pixel_mx__my_______var_ndot_____n_dot_light_dir_____var_gs____clampf_0_5___ndot___0_5__0_0__1_0_____var_col____Color_gs__gs__gs__1_0______im_set_pixel_x__y__col____var_tex____ImageTexture_create_from_image_im___return_tex___static_func__decode_normal_c__Color_____Vector3___return_Vector3_2_0___c_r___1_0__2_0___c_b___1_0__2_0___c_g___1 : Node3D
+
+[Tool]
+public partial class HTPreviewGenerator : EditorResourcePreviewGenerator
 {
-    public void _generate(res: Resource, size: Vector2i, metadata: Dictionary)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _generate_from_path(path: String, size: Vector2i, metadata: Dictionary)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _handles(type: String)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-}
+	private HTLogger _logger;
+
+	public HTPreviewGenerator()
+	{
+		_logger = HTLogger.GetFor(this);
+	}
+
+	public override Texture2D _Generate(Resource res, Vector2I size, Dictionary metadata)
+	{
+		if (res == null || res is not HTerrainData terrainData)
+			return null;
+
+		var normalmap = terrainData.GetImage(HTerrainData.ChannelNormal);
+		if (normalmap == null)
+			return null;
+
+		return GenerateInternal(normalmap, size);
+	}
+
+	public override Texture2D _GenerateFromPath(string path, Vector2I size, Dictionary metadata)
+	{
+		if (!path.EndsWith("." + HTerrainData.MetaExtension))
+			return null;
+
+		var dataDir = path.GetBaseDir();
+		var normalsFname = $"{HTerrainData.GetChannelName(HTerrainData.ChannelNormal)}.png";
+		var normalsPath = dataDir.PathJoin(normalsFname);
+
+		var normals = new Image();
+		var er

@@ -1,6 +1,26 @@
 using Godot;
 using System;
 
-public partial class _tool____Stuff_not_exposed_by_Godot_for_making__import_files__const_COMPRESS_LOSSLESS___0_const_COMPRESS_LOSSY___1_const_COMPRESS_VRAM_COMPRESSED___2_const_COMPRESS_VRAM_UNCOMPRESSED___3_const_COMPRESS_BASIS_UNIVERSAL___4__const_ROUGHNESS_DETECT___0_const_ROUGHNESS_DISABLED___1___Godot_internally_subtracts_2_to_magically_obtain_a__Image : Node3D
+/// <summary>
+/// Constants for texture import configuration.
+/// These represent settings not exposed by Godot for making .import files.
+/// </summary>
+[Tool]
+public static class HTResourceImporterTexture
 {
+	public const int CompressLossless = 0;
+	public const int CompressLossy = 1;
+	public const int CompressVramCompressed = 2;
+	public const int CompressVramUncompressed = 3;
+	public const int CompressBasisUniversal = 4;
+
+	public const int RoughnessDetect = 0;
+	public const int RoughnessDisabled = 1;
+	// Godot internally subtracts 2 to magically obtain a `Image.RoughnessChannel` enum
+	// (also not exposed)
+	public const int RoughnessRed = 2;
+	public const int RoughnessGreen = 3;
+	public const int RoughnessBlue = 4;
+	public const int RoughnessAlpha = 5;
+	public const int RoughnessGray = 6;
 }

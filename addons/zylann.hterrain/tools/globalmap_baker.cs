@@ -1,44 +1,109 @@
 using Godot;
-using System;
+using Godot.Collections;
+using System.Collections.Generic;
 
-public partial class _len__sectors______message____Calculating_sector______str_sector_x___________str_sector_y______________func__setup_pass_sector__Vector2_____void_____Note__we_implicitely_take_off_by_one_pixels_into_account__var_origin____sector____viewport_size__var_center____origin___0_5___Vector2__viewport_size______The_heightmap_is_left_empty__so_will_default_to_white__which_is_a_height_of_1_____The_camera_must_be_placed_above_the_terrain_to_see_it____camera_position___Vector3_center_x__2_0__center_y____plane_position___Vector3_origin_x__0_0__origin_y____func__grab_image_sector__Vector2_____void___var_tex_____viewport_get_texture____var_src____tex_get_image______assert__terrain____null___var_data_____terrain_get_data____assert_data____null_____if_data_get_map_count_HTerrainData_CHANNEL_GLOBAL_ALBEDO_____0____data__edit_add_map_HTerrainData_CHANNEL_GLOBAL_ALBEDO_____var_dst____data_get_image_HTerrainData_CHANNEL_GLOBAL_ALBEDO_____src_convert_dst_get_format_____var_origin___sector____viewport_size__dst_blit_rect_src__Rect2i_0__0__src_get_width____src_get_height_____origin____func__finish______void___assert__terrain____null___var_data_____terrain_get_data___as_HTerrainData__assert_data____null___var_dst____data_get_image_HTerrainData_CHANNEL_GLOBAL_ALBEDO_____data_notify_region_change_Rect2_0__0__dst_get_width____dst_get_height________HTerrainData_CHANNEL_GLOBAL_ALBEDO___permanent_change_performed : Node3D
+
+[Tool]
+public partial class HTGlobalmapBaker : Node
 {
-    [Signal] public delegate void progress_notified();
-    [Signal] public delegate void permanent_change_performed();
-    public void _ready()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void bake(terrain: HTerrain)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _setup_scene(terrain_size: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _cleanup_scene()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _process(_unused_delta: float)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _report_progress()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _setup_pass(sector: Vector2)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _grab_image(sector: Vector2)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _finish()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-}
+	private const int DefaultViewportSize = 512;
+
+	[Signal]
+	public delegate void ProgressNotifiedEventHandler(Dictionary info);
+
+	[Signal]
+	public delegate void PermanentChangePerformedEventHandler(string message);
+
+	private HTerrain _terrain = null;
+	private SubViewport _viewport = null;
+	private int _viewportSize = DefaultViewportSize;
+	private MeshInstance3D _plane = null;
+	private Camera3D _camera = null;
+	private List<Vector2> _sectors = new();
+	private int _sectorIndex = 0;
+
+	public override void _Ready()
+	{
+		SetProcess(false);
+	}
+
+	public void Bake(HTerrain terrain)
+	{
+		if (terrain == null)
+			return;
+
+		var data = terrain.GetData();
+		if (data == null)
+			return;
+
+		_terrain = terrain;
+
+		var terrainSize = data.GetResolution();
+
+		if (_viewport == null)
+		{
+			SetupScene(terrainSize);
+		}
+
+		var cw = terrainSize / _viewportSize;
+		var ch = terrainSize / _viewportSize;
+		for (int y = 0; y < ch; y++)
+		{
+			for (int x = 0; x < cw; x++)
+			{
+				_sectors.Add(new Vector2(x, y));
+			}
+		}
+
+		var mat = _plane.MaterialOverride as ShaderMaterial;
+		_terrain.SetupGlobalmapMaterial(mat);
+
+		_sectorIndex = 0;
+		SetProcess(true);
+	}
+
+	private void SetupScene(int terrainSize)
+	{
+		if (_viewport != null)
+			return;
+
+		_viewportSize = DefaultViewportSize;
+		while (_viewportSize > terrainSize)
+		{
+			_viewportSize /= 2;
+		}
+
+		_viewport = new SubViewport();
+		_viewport.Size = new Vector2(_viewportSize + 1, _viewportSize + 1);
+		_viewport.RenderTargetUpdateMode = SubViewport.UpdateModeEnum.Always;
+		_viewport.RenderTargetClearMode = SubViewport.ClearModeEnum.Always;
+		_viewport.World3D = new World3D();
+		_viewport.OwnWorld3D = true;
+		_viewport.DebugDraw = Viewport.DebugDrawEnum.Unshaded;
+
+		var mat = new ShaderMaterial();
+
+		_plane = new MeshInstance3D();
+		var planeRes = 4;
+		_plane.Mesh = HTerrainMesher.MakeFlatChunk(planeRes, planeRes, _viewportSize / planeRes, 0);
+		_plane.MaterialOverride = mat;
+		_viewport.AddChild(_plane);
+
+		_camera = new Camera3D();
+		_camera.Projection = Camera3D.ProjectionType.Orthogonal;
+		_camera.Size = _viewport.Size.X;
+		_camera.Near = 0.1f;
+		_camera.Far = 10.0f;
+		_camera.Current = true;
+		_camera.Rotation = new Vector3(Mathf.DegToRad(-90), 0, 0);
+		_viewport.AddChild(_camera);
+
+		AddChild(_viewport);
+	}
+
+	private void CleanupScene()
+	{
+		_viewport.QueueFree();
+		_viewport = null;
+		_plane = null;
+		_camera = nu

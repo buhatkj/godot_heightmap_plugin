@@ -1,6 +1,37 @@
 using Godot;
 using System;
+using Godot.Collections;
+using System.Collections.Generic;
 
-public partial class _______with_value_err_____src_image_decompress________src_image_resize_image_get_width____image_get_height___________TODO_Support_more_channel_configurations___if_key_____rgb______for_y_in_image_get_height________for_x_in_image_get_width_________var_dst_col____image_get_pixel_x__y_______var_a____dst_col_a______dst_col___src_image_get_pixel_x__y_______dst_col_a___a______image_set_pixel_x__y__dst_col__________elif_key_____a______for_y_in_image_get_height________for_x_in_image_get_width_________var_dst_col____image_get_pixel_x__y_______dst_col_a___src_image_get_pixel_x__y__r______image_set_pixel_x__y__dst_col_______elif_key_____rgba________Meh____image_blit_rect_src_image_______Rect2i_0__0__image_get_width____image_get_height_____Vector2i______if_sources_has__normalmap_flip_y___and_sources_normalmap_flip_y_____flip_normalmap_y_image_____return_HT_Result_new_true__with_value_image____static_func__flip_normalmap_y_image__Image_____void___for_y_in_image_get_height______for_x_in_image_get_width_______var_col____image_get_pixel_x__y_____col_g___1_0___col_g____image : Node3D
+/// <summary>
+/// Utility class for generating packed textures from multiple image sources.
+/// Supports channel packing (RGB, alpha, RGBA) and normalmap Y-flip transformation.
+/// </summary>
+[Tool]
+public static class HTPackedTextureUtil
 {
-}
+	private static readonly string[] TransformParams = new string[] { "normalmap_flip_y" };
+
+	/// <summary>
+	/// Generates a packed image from multiple source images and color values.
+	///
+	/// Sources dictionary format:
+	/// {
+	///     "a": "path_to_image_where_red_channel_will_be_stored_in_alpha.png",
+	///     "rgb": "path_to_image_where_rgb_channels_will_be_stored.png",
+	///     "rgba": "path_to_image.png",
+	///     "rgb": "#hexcolor"
+	/// }
+	/// </summary>
+	public static HTResult GenerateImage(Dictionary sources, int resolution, HTLoggerBase logger)
+	{
+		Image image = Image.Create(resolution, resolution, true, Image.Format.Rgba8);
+
+		bool flipNormalmapY = false;
+
+		// TODO Accelerate with GDNative
+		foreach (var key in sources.Keys)
+		{
+			string keyStr = key.ToString();
+
+			if (System.Array.IndexOf(TransformPa

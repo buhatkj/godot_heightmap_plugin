@@ -1,122 +1,377 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 
-public partial class _fps__if_is_equal_approx_fps__60_0_____ms___0__for_brush_in__get_brushes______brush_set_frequency_time_ms_ms____func__on_RandomRotation_toggled_button_pressed__bool_____void___for_brush_in__get_brushes______brush_set_random_rotation_enabled_button_pressed____func__on_shape_cycling_toggled_button_pressed__bool_____void___for_brush_in__get_brushes______brush_set_shape_cycling_enabled_button_pressed____func__get_brushes______Array_HT_Brush____if__brush____null______We_edit_both_the_preview_brush_and_the_terrain_brush_____TODO_Could_we_simply_share_the_brush____return___brush___scratchpad_get_painter___get_brush_______When_testing_the_dialog_in_isolation__the_edited_brush_might_be_null__return___scratchpad_get_painter___get_brush______func__on_ShapeList_item_selected_index__int_____void____update_shape_list_buttons____for_brush_in__get_brushes______brush_set_shape_index_index____func__update_shape_list_buttons______void___var_selected_count____len__shape_list_get_selected_items_______There_must_be_at_least_one_shape___remove_shape_button_disabled____shape_list_get_item_count______1_or_selected_count____0___change_shape_button : Node3D
+[Tool]
+public partial class HTBrushSettingsDialog : AcceptDialog
 {
-    public void _ready()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void set_brush(brush : HT_Brush)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void setup_dialogs(base_control: Node)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _exit_tree()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _get_shapes_from_gui()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _update_shapes_gui(shapes: Array[Texture2D])
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_AddShape_pressed()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_RemoveShape_pressed()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_ShapeList_item_activated(index: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_ChangeShape_pressed()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _request_modify_shape(index: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_LoadImageDialog_files_selected(fpaths: PackedStringArray)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_LoadImageDialog_file_selected(fpath: String)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _notification(what: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _update_controls_from_brush()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_ClearScratchpad_pressed()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_Size_value_changed(value: float)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_Opacity_value_changed(value)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_PressureEnabled_toggled(button_pressed: bool)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_PressureOverSize_value_changed(value)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_PressureOverOpacity_value_changed(value)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_FrequencyDistance_value_changed(value)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_FrequencyTime_value_changed(fps)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_RandomRotation_toggled(button_pressed: bool)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_shape_cycling_toggled(button_pressed: bool)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _get_brushes()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_ShapeList_item_selected(index: int)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _update_shape_list_buttons()
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
-    public void _on_shape_list_empty_clicked(_unused_at_position, _unused_mouse_button_index)
-    {
-        /* TODO: Translate logic from GDScript to C# */
-    }
+	private ItemList _shapeList;
+	private Button _removeShapeButton;
+	private Button _changeShapeButton;
+	private HTSpinSlider _sizeSlider;
+	private HTSpinSlider _opacitySlider;
+	private CheckBox _pressureEnabledCheckbox;
+	private HTSpinSlider _pressureOverSizeSlider;
+	private HTSpinSlider _pressureOverOpacitySlider;
+	private HTSpinSlider _frequencyDistanceSlider;
+	private HTSpinSlider _frequencyTimeSlider;
+	private CheckBox _randomRotationCheckbox;
+	private CheckBox _shapeCyclingCheckbox;
+	private HTPreviewScratchpad _scratchpad;
+
+	private HTBrush _brush;
+	private EditorFileDialog _loadImageDialog;
+	private int _loadImageIndex = -1;
+	private HTLoggerBase _logger;
+
+	public override void _EnterTree()
+	{
+		_logger = HTLogger.GetFor(this);
+		_scratchpad = GetNode<HTPreviewScratchpad>("VB/HB/VB3/PreviewScratchpad");
+
+		_shapeList = GetNode<ItemList>("VB/HB/VB/ShapeList");
+		_removeShapeButton = GetNode<Button>("VB/HB/VB/HBoxContainer/RemoveShape");
+		_changeShapeButton = GetNode<Button>("VB/HB/VB/ChangeShape");
+
+		_sizeSlider = GetNode<HTSpinSlider>("VB/HB/VB2/Settings/Size");
+		_opacitySlider = GetNode<HTSpinSlider>("VB/HB/VB2/Settings/Opacity");
+		_pressureEnabledCheckbox = GetNode<CheckBox>("VB/HB/VB2/Settings/PressureEnabled");
+		_pressureOverSizeSlider = GetNode<HTSpinSlider>("VB/HB/VB2/Settings/PressureOverSize");
+		_pressureOverOpacitySlider = GetNode<HTSpinSlider>("VB/HB/VB2/Settings/PressureOverOpacity");
+		_frequencyDistanceSlider = GetNode<HTSpinSlider>("VB/HB/VB2/Settings/FrequencyDistance");
+		_frequencyTimeSlider = GetNode<HTSpinSlider>("VB/HB/VB2/Settings/FrequencyTime");
+		_randomRotationCheckbox = GetNode<CheckBox>("VB/HB/VB2/Settings/RandomRotation");
+		_shapeCyclingCheckbox = GetNode<CheckBox>("VB/HB/VB2/Settings/ShapeCycling");
+	}
+
+	public override void _Ready()
+	{
+		if (HTUtil.IsInEditedScene(this))
+		{
+			return;
+		}
+
+		_sizeSlider.SetMaxValue(HTBrush.MAX_SIZE_FOR_SLIDERS);
+		_sizeSlider.SetMinValue(HTBrush.MIN_SIZE_FOR_SLIDERS);
+		_opacitySlider.SetMaxValue(HTBrush.MAX_OPACITY_FOR_SLIDERS);
+		_opacitySlider.SetMinValue(HTBrush.MIN_OPACITY_FOR_SLIDERS);
+		_sizeSlider.SetGreaterMaxValue(HTBrush.MAX_SIZE);
+
+		// TESTING
+		if (!Engine.IsEditorHint())
+		{
+			SetupDialogs(this);
+			CallDeferred(MethodName.Popup);
+		}
+	}
+
+	public void SetBrush(HTBrush brush)
+	{
+		GD.AssertMsg(brush != null, "Brush must not be null");
+		_brush = brush;
+		UpdateControlsFromBrush();
+	}
+
+	public void SetupDialogs(Node baseControl)
+	{
+		GD.AssertMsg(_loadImageDialog == null, "Load image dialog must not be already created");
+		_loadImageDialog = HTEditorUtil.CreateOpenFileDialog();
+		_loadImageDialog.FileMode = EditorFileDialog.FileModeEnum.OpenFile;
+		_loadImageDialog.AddFilter("*.exr ; EXR files");
+		_loadImageDialog.Unresizable = false;
+		_loadImageDialog.Access = EditorFileDialog.AccessEnum.Filesystem;
+		_loadImageDialog.CurrentDir = HTBrush.SHAPES_DIR;
+		_loadImageDialog.FileSelected += OnLoadImageDialogFileSelected;
+		_loadImageDialog.FilesSelected += OnLoadImageDialogFilesSelected;
+		AddChild(_loadImageDialog);
+	}
+
+	public override void _ExitTree()
+	{
+		if (_loadImageDialog != null)
+		{
+			_loadImageDialog.QueueFree();
+			_loadImageDialog = null;
+		}
+	}
+
+	private Texture2D[] GetShapesFromGui()
+	{
+		var shapes = new List<Texture2D>();
+		for (int i = 0; i < _shapeList.GetItemCount(); i++)
+		{
+			var icon = _shapeList.GetItemIcon(i);
+			GD.AssertMsg(icon != null, "Icon must not be null");
+			shapes.Add(icon);
+		}
+		return shapes.ToArray();
+	}
+
+	private void UpdateShapesGui(Texture2D[] shapes)
+	{
+		_shapeList.Clear();
+		foreach (var shape in shapes)
+		{
+			GD.AssertMsg(shape != null, "Shape must not be null");
+			GD.AssertMsg(shape is Texture2D, "Shape must be Texture2D");
+			_shapeList.AddIconItem(shape);
+		}
+		UpdateShapeListButtons();
+	}
+
+	public void OnAddShapePressed()
+	{
+		_loadImageIndex = -1;
+		_loadImageDialog.FileMode = EditorFileDialog.FileModeEnum.OpenFiles;
+		_loadImageDialog.PopupCenteredRatio(0.7f);
+	}
+
+	public void OnRemoveShapePressed()
+	{
+		var selectedIndices = _shapeList.GetSelectedItems();
+		if (selectedIndices.Length == 0)
+		{
+			return;
+		}
+
+		var index = selectedIndices[0];
+		_shapeList.RemoveItem(index);
+
+		var shapes = GetShapesFromGui();
+		foreach (var brush in GetBrushes())
+		{
+			brush.SetShapes(shapes);
+		}
+
+		UpdateShapeListButtons();
+	}
+
+	public void OnShapeListItemActivated(int index)
+	{
+		RequestModifyShape(index);
+	}
+
+	public void OnChangeShapePressed()
+	{
+		var selected = _shapeList.GetSelectedItems();
+		if (selected.Length == 0)
+		{
+			return;
+		}
+		RequestModifyShape(selected[0]);
+	}
+
+	private void RequestModifyShape(int index)
+	{
+		_loadImageIndex = index;
+		_loadImageDialog.FileMode = EditorFileDialog.FileModeEnum.OpenFile;
+		_loadImageDialog.PopupCenteredRatio(0.7f);
+	}
+
+	private void OnLoadImageDialogFilesSelected(string[] fpaths)
+	{
+		var shapes = new List<Texture2D>(GetShapesFromGui());
+
+		foreach (var fpath in fpaths)
+		{
+			var tex = HTBrush.LoadShapeFromImageFile(fpath, _logger);
+			if (tex == null)
+			{
+				// Failed
+				continue;
+			}
+			shapes.Add(tex);
+		}
+
+		foreach (var brush in GetBrushes())
+		{
+			brush.SetShapes(shapes.ToArray());
+		}
+
+		UpdateShapesGui(shapes.ToArray());
+	}
+
+	private void OnLoadImageDialogFileSelected(string fpath)
+	{
+		var tex = HTBrush.LoadShapeFromImageFile(fpath, _logger);
+		if (tex == null)
+		{
+			// Failed
+			return;
+		}
+
+		var shapes = new List<Texture2D>(GetShapesFromGui());
+		if (_loadImageIndex == -1 || _loadImageIndex >= shapes.Count)
+		{
+			// Add
+			shapes.Add(tex);
+		}
+		else
+		{
+			// Replace
+			GD.AssertMsg(_loadImageIndex >= 0, "Load image index must be >= 0");
+			shapes[_loadImageIndex] = tex;
+		}
+
+		foreach (var brush in GetBrushes())
+		{
+			brush.SetShapes(shapes.ToArray());
+		}
+
+		UpdateShapesGui(shapes.ToArray());
+	}
+
+	public override void _Notification(int what)
+	{
+		if (what == NotificationVisibilityChanged)
+		{
+			// Testing the scratchpad because visibility can not only change before entering the tree
+			// since Godot 4 port, it can also change between entering the tree and being _ready...
+			if (Visible && _scratchpad != null)
+			{
+				UpdateControlsFromBrush();
+			}
+		}
+	}
+
+	private void UpdateControlsFromBrush()
+	{
+		var brush = _brush;
+
+		if (brush == null)
+		{
+			// To allow testing
+			brush = _scratchpad.GetPainter().GetBrush();
+		}
+
+		UpdateShapesGui(brush.GetShapes());
+
+		_sizeSlider.SetValue(brush.GetSize(), false);
+		_opacitySlider.SetValue(brush.GetOpacity() * 100.0f, false);
+		_pressureEnabledCheckbox.ButtonPressed = brush.IsPressureEnabled();
+		_pressureOverSizeSlider.SetValue(brush.GetPressureOverScale() * 100.0f, false);
+		_pressureOverOpacitySlider.SetValue(brush.GetPressureOverOpacity() * 100.0f, false);
+		_frequencyDistanceSlider.SetValue(brush.GetFrequencyDistance(), false);
+		_frequencyTimeSlider.SetValue(
+			1000.0f / Mathf.Max(0.1f, (float)brush.GetFrequencyTimeMs()), false);
+		_randomRotationCheckbox.ButtonPressed = brush.IsRandomRotationEnabled();
+		_shapeCyclingCheckbox.ButtonPressed = brush.IsShapeCyclingEnabled();
+	}
+
+	public void OnClearScratchpadPressed()
+	{
+		_scratchpad.ResetImage();
+	}
+
+	public void OnSizeValueChanged(float value)
+	{
+		foreach (var brush in GetBrushes())
+		{
+			brush.SetSize((int)value);
+		}
+	}
+
+	public void OnOpacityValueChanged(float value)
+	{
+		foreach (var brush in GetBrushes())
+		{
+			brush.SetOpacity(value / 100.0f);
+		}
+	}
+
+	public void OnPressureEnabledToggled(bool buttonPressed)
+	{
+		foreach (var brush in GetBrushes())
+		{
+			brush.SetPressureEnabled(buttonPressed);
+		}
+	}
+
+	public void OnPressureOverSizeValueChanged(float value)
+	{
+		foreach (var brush in GetBrushes())
+		{
+			brush.SetPressureOverScale(value / 100.0f);
+		}
+	}
+
+	public void OnPressureOverOpacityValueChanged(float value)
+	{
+		foreach (var brush in GetBrushes())
+		{
+			brush.SetPressureOverOpacity(value / 100.0f);
+		}
+	}
+
+	public void OnFrequencyDistanceValueChanged(float value)
+	{
+		foreach (var brush in GetBrushes())
+		{
+			brush.SetFrequencyDistance(value);
+		}
+	}
+
+	public void OnFrequencyTimeValueChanged(float fps)
+	{
+		fps = Mathf.Max(1.0f, fps);
+		var ms = 1000.0f / fps;
+		if (Mathf.IsEqualApprox(fps, 60.0f))
+		{
+			ms = 0;
+		}
+		foreach (var brush in GetBrushes())
+		{
+			brush.SetFrequencyTimeMs((int)ms);
+		}
+	}
+
+	public void OnRandomRotationToggled(bool buttonPressed)
+	{
+		foreach (var brush in GetBrushes())
+		{
+			brush.SetRandomRotationEnabled(buttonPressed);
+		}
+	}
+
+	public void OnShapeCyclingToggled(bool buttonPressed)
+	{
+		foreach (var brush in GetBrushes())
+		{
+			brush.SetShapeCyclingEnabled(buttonPressed);
+		}
+	}
+
+	private HTBrush[] GetBrushes()
+	{
+		if (_brush != null)
+		{
+			// We edit both the preview brush and the terrain brush
+			// TODO Could we simply share the brush?
+			return new HTBrush[] { _brush, _scratchpad.GetPainter().GetBrush() };
+		}
+		// When testing the dialog in isolation, the edited brush might be null
+		return new HTBrush[] { _scratchpad.GetPainter().GetBrush() };
+	}
+
+	public void OnShapeListItemSelected(int index)
+	{
+		UpdateShapeListButtons();
+		foreach (var brush in GetBrushes())
+		{
+			brush.SetShapeIndex(index);
+		}
+	}
+
+	private void UpdateShapeListButtons()
+	{
+		var selectedCount = _shapeList.GetSelectedItems().Length;
+		// There must be at least one shape
+		_removeShapeButton.Disabled = _shapeList.GetItemCount() == 1 || selectedCount == 0;
+		_changeShapeButton.Disabled = selectedCount == 0;
+	}
+
+	public void OnShapeListEmptyClicked(Vector2 unusedAtPosition, int unusedMouseButtonIndex)
+	{
+		UpdateShapeListButtons();
+	}
 }
