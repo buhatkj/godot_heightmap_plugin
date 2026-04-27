@@ -63,4 +63,5 @@ public partial class HTDirectMeshInstance : GodotObject
 	public void SetMesh(Mesh mesh)
 	{
 		GD.Assert(_meshInstance != default);
-		RenderingServer.Singleton.Instan
+		RenderingServer.Singleton.InstanceSetMesh(_meshInstance, mesh);
+	}

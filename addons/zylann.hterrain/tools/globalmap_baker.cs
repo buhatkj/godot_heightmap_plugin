@@ -106,4 +106,88 @@ public partial class HTGlobalmapBaker : Node
 		_viewport.QueueFree();
 		_viewport = null;
 		_plane = null;
-		_camera = nu
+		_camera = null;
+	}
+
+	public void Bake(HTerrain terrain)
+	{
+		if (terrain == null)
+			return;
+
+		var data = terrain.GetData();
+		if (data == null)
+			return;
+
+		_terrain = terrain;
+
+		var terrainSize = data.GetResolution();
+
+		if (_viewport == null)
+		{
+			SetupScene(terrainSize);
+		}
+
+		var cw = terrainSize / _viewportSize;
+		var ch = terrainSize / _viewportSize;
+		for (int y = 0; y < ch; y++)
+		{
+			for (int x = 0; x < cw; x++)
+			{
+				_sectors.Add(new Vector2(x, y));
+			}
+		}
+
+		var mat = _plane.MaterialOverride as ShaderMaterial;
+		_terrain.SetupGlobalmapMaterial(mat);
+
+		_sectorIndex = 0;
+		SetProcess(true);
+	}
+
+	private void SetupScene(int terrainSize)
+	{
+		if (_viewport != null)
+			return;
+
+		_viewportSize = DefaultViewportSize;
+		while (_viewportSize > terrainSize)
+		{
+			_viewportSize /= 2;
+		}
+
+		_viewport = new SubViewport();
+		_viewport.Size = new Vector2(_viewportSize + 1, _viewportSize + 1);
+		_viewport.RenderTargetUpdateMode = SubViewport.UpdateModeEnum.Always;
+		_viewport.RenderTargetClearMode = SubViewport.ClearModeEnum.Always;
+		_viewport.World3D = new World3D();
+		_viewport.OwnWorld3D = true;
+		_viewport.DebugDraw = Viewport.DebugDrawEnum.Unshaded;
+
+		var mat = new ShaderMaterial();
+
+		_plane = new MeshInstance3D();
+		var planeRes = 4;
+		_plane.Mesh = HTerrainMesher.MakeFlatChunk(planeRes, planeRes, _viewportSize / planeRes, 0);
+		_plane.MaterialOverride = mat;
+		_viewport.AddChild(_plane);
+
+		_camera = new Camera3D();
+		_camera.Projection = Camera3D.ProjectionType.Orthogonal;
+		_camera.Size = _viewport.Size.X;
+		_camera.Near = 0.1f;
+		_camera.Far = 10.0f;
+		_camera.Current = true;
+		_camera.Rotation = new Vector3(Mathf.DegToRad(-90), 0, 0);
+		_viewport.AddChild(_camera);
+
+		AddChild(_viewport);
+	}
+
+	private void CleanupScene()
+	{
+		_viewport.QueueFree();
+		_viewport = null;
+		_plane = null;
+		_camera = null;
+	}
+}

@@ -61,4 +61,3 @@ public partial class HTTextureGenerator : Node
 			viewport.World3D = new World3D();
 			viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
 			viewport.TransparentBg = true;
-			AddChild(viewport

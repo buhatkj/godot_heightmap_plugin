@@ -19,4 +19,12 @@ public partial class HTProgressWindow : AcceptDialog
 
 	private void ShowProgress(string message, float progress)
 	{
-		Title = mess
+		Title = message;
+		_progressBar.Value = (int)(progress * 100);
+	}
+
+	public void Cancel()
+	{
+		Close();
+	}
+}

@@ -29,12 +29,54 @@ public partial class HTFlowContainer : Container
 			var rect = child.GetRect();
 
 			if (rect.Size.Y > lineHeight)
-				lineHeight = (int)rect.Size.Y;
+						lineHeight = (int)rect.Size.Y;
 
-			if (pos.X + rect.Size.X > maxX)
-			{
-				pos.X = Separation;
-				pos.Y += lineHeight + Separation;
-				lineHeight = (int)rect.Size.Y;
-			}
+					if (pos.X + rect.Size.X > maxX)
+					{
+						pos.X = Separation;
+						pos.Y += lineHeight + Separation;
+						lineHeight = (int)rect.Size.Y;
+					}
 
+					// Create line control
+					var line = new Line2D();
+					line.Points = new Godot.Collections.Array();
+					line.Points.Add(pos);
+					line.Points.Add(new Vector2(pos.X + rect.Size.X, pos.Y));
+					line.Width = (int)rect.Size.X;
+					line.Height = (int)rect.Size.Y;
+					line.LineWidth = 1;
+					line.Color = new Color(0.5f, 0.5f, 0.5f, 0.3f);
+
+					// Create label control
+					var label = new Label();
+					label.Position = pos + new Vector2(2, lineHeight / 2);
+					label.Text = (string)rect.Data["label"];
+					label.AddThemeOverrideControl("normal", "background", new Texture2DRect(GetTexture(), 0, 0, 1, 1), 0, false);
+
+					line.AddChild(label);
+
+					lines.Add(line);
+
+					// Create texture rect for background
+					var texRect = new TextureRect();
+					texRect.Texture = GetTexture();
+					texRect.Position = pos;
+					texRect.Size = rect.Size;
+					texRect.Stretch = false;
+
+					line.AddChild(texRect);
+
+					// Create button for toggling line visibility
+					var btn = new Button();
+					btn.Position = pos + rect.Size;
+					btn.Size = new Vector2(16, 16);
+					btn.AddThemeOverrideControl("normal", "background", new Texture2DRect(GetTexture(), 0, 0, 1, 1), 0, false);
+
+					var btnToggle = new CheckBox();
+					btnToggle.Position = pos + rect.Size + new Vector2(2, 0);
+					btnToggle.AddThemeOverrideControl("normal", "check", new Texture2DRect(GetTexture(), 0, 0, 1, 1), 0, false);
+					btnToggle.Toggled += (bool t) => ToggleLine(line, t);
+
+					line.AddChild(btn);
+					line.AddChild(btnToggle);

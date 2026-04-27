@@ -123,4 +123,5 @@ public partial class HTPlugin : EditorPlugin
 		menu.GetPopupMenu().IdPressed += OnMenuItemSelected;
 		menu.GetPopupMenu().AddSeparator();
 		menu.GetPopupMenu().AddItem("Documentation", MenuDocumentation);
-		menu.Get
+		menu.GetPopupMenu().AddItem("About...", MenuAbout);
+	}

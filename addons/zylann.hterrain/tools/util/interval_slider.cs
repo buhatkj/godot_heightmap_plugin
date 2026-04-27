@@ -168,9 +168,25 @@ public partial class HTIntervalSlider : Control
 		if (distanceLow < distanceHigh)
 			return ValueLow;
 		return ValueHigh;
-	}
+		}
 
-	private void _SetFromPixel(float px)
-	{
-		float r = (px - FgMargin) / (Size.X - FgMargin * 2.0f);
-		int i = _Ge
+		private void _SetFromPixel(float px)
+		{
+			float r = (px - FgMargin) / (Size.X - FgMargin * 2.0f);
+			int i = _GetIndexFromPixel(px);
+			SetValue(i);
+		}
+
+		private int _GetIndexFromPixel(float px)
+		{
+			return (int)Mathf.Floor((px - FgMargin) / (Size.X - FgMargin * 2.0f) * 10.0f);
+		}
+
+		private void SetValue(int value)
+		{
+			if (value < 0) value = 0;
+			if (value > 10) value = 10;
+			ValueLow = value;
+			if (ValueHigh <= ValueLow) ValueHigh = ValueLow + 1;
+		}
+	}

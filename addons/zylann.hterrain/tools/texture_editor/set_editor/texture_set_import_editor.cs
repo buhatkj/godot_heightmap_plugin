@@ -166,12 +166,3 @@ public partial class HTTextureSetImportEditor : AcceptDialog
 			ed.SetEnabled(hasSlots);
 		}
 		_normalmapFlipCheckbox.Disabled = !hasSlots;
-
-		if (hasSlots)
-		{
-			if (prevSelectedItems.Count > 0)
-			{
-				int i = prevSelectedItems[0];
-				if (i >= _slotsList.GetItemCount())
-				{
-					i = _slotsList.Get
