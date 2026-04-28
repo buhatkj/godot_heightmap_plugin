@@ -1,5 +1,4 @@
 using Godot;
-using System;
 
 [Tool]
 public class HTResult
@@ -12,7 +11,8 @@ public class HTResult
 	/// </summary>
 
 	public bool Success { get; set; } = false;
-	public Variant Value { get; set; } = null;
+	/// <summary>Value is typed as object so it can hold any C# type (including Lists, etc.).</summary>
+	public object Value { get; set; } = null;
 	public string Message { get; set; } = "";
 	public HTResult InnerResult { get; set; } = null;
 
@@ -23,11 +23,27 @@ public class HTResult
 		InnerResult = pInner;
 	}
 
-	public HTResult WithValue(Variant v)
+	// Static factory helpers
+	public static HTResult Ok(object value = null, string message = "")
+	{
+		var r = new HTResult(true, message);
+		r.Value = value;
+		return r;
+	}
+
+	public static HTResult Error(string message, HTResult inner = null)
+	{
+		return new HTResult(false, message, inner);
+	}
+
+	public HTResult WithValue(object v)
 	{
 		Value = v;
 		return this;
 	}
+
+	/// <summary>Cast Value to T.</summary>
+	public T GetValue<T>() => (T)Value;
 
 	public string GetMessage()
 	{
@@ -40,8 +56,5 @@ public class HTResult
 		return msg;
 	}
 
-	public bool IsOk()
-	{
-		return Success;
-	}
+	public bool IsOk() => Success;
 }

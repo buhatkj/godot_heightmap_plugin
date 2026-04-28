@@ -20,7 +20,7 @@ public partial class HTDetailEditor : Control
 	private int _dialogTarget = -1;
 	private EditorUndoRedoManager _undoRedoManager;
 	private HTImageFileCache _imageCache;
-	private HTLogger _logger;
+	private HTLoggerBase _logger;
 
 	public HTDetailEditor()
 	{
@@ -156,4 +156,68 @@ public partial class HTDetailEditor : Control
 
 		undoRedo.AddUndoMethod(new Callable(_terrain, "remove_child"), node);
 		undoRedo.AddUndoMethod(
-			new Callable(terrainData, "_edit_r
+			new Callable(terrainData, "_edit_remove_map"),
+			HTerrainData.ChannelDetail, mapIndex);
+		undoRedo.AddUndoMethod(new Callable(this, nameof(UpdateList)));
+
+		terrainData.EditSetDisableApplyUndo(true);
+		undoRedo.CommitAction();
+		terrainData.EditSetDisableApplyUndo(false);
+
+		EmitSignal(SignalName.DetailListChanged);
+
+		int index = node.LayerIndex;
+		_itemList.Select(index);
+		// Select() doesn't trigger the signal
+		EmitSignal(SignalName.DetailSelected, index);
+	}
+
+	private void RemoveLayer(int mapIndex)
+	{
+		var terrainData = _terrain.GetData();
+
+		var image = terrainData.GetImage(HTerrainData.ChannelDetail, mapIndex);
+		var imageId = _imageCache.SaveImage(image);
+		var nodes = _terrain.GetDetailLayers();
+		var usingNodes = new System.Collections.Generic.List<HTerrainDetailLayer>();
+		foreach (var node in nodes)
+		{
+			if (node.LayerIndex == mapIndex)
+				usingNodes.Add(node);
+		}
+
+		var undoRedo = _undoRedoManager.GetHistoryUndoRedo(
+			_undoRedoManager.GetObjectHistoryId(_terrain));
+
+		undoRedo.CreateAction($"Remove Detail Layer {mapIndex}");
+
+		undoRedo.AddDoMethod(
+			new Callable(terrainData, "_edit_remove_map"),
+			HTerrainData.ChannelDetail, mapIndex);
+		foreach (var node in usingNodes)
+		{
+			undoRedo.AddDoMethod(new Callable(_terrain, "remove_child"), node);
+		}
+		undoRedo.AddDoMethod(new Callable(this, nameof(UpdateList)));
+
+		undoRedo.AddUndoMethod(
+			new Callable(terrainData, "_edit_insert_map_from_image_cache"),
+			HTerrainData.ChannelDetail, mapIndex, _imageCache, imageId);
+		foreach (var node in usingNodes)
+		{
+			undoRedo.AddUndoMethod(new Callable(_terrain, "add_child"), node);
+			undoRedo.AddUndoProperty(node, "owner", GetTree().EditedSceneRoot);
+			undoRedo.AddUndoReference(node);
+		}
+		undoRedo.AddUndoMethod(new Callable(this, nameof(UpdateList)));
+
+		undoRedo.CommitAction();
+
+		EmitSignal(SignalName.DetailListChanged);
+	}
+
+	private void OnItemListItemSelected(long index)
+	{
+		EmitSignal(SignalName.DetailSelected, (int)index);
+	}
+}

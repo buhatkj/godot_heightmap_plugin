@@ -902,4 +902,14 @@ public partial class HTerrain : Node3D
     [Obsolete] public int  GetMaxGroundTextureSlotCount()    => _groundTextureCountCache;
     [Obsolete] public int  GetCachedGroundTextureSlotCount() => _groundTextureCountCache;
     [Obsolete] public List<HTerrainDetailLayer> GetDetailLayersList() => GetDetailLayers();
+
+    // ── Editor debug helpers ───────────────────────────────────────────────────
+    /// <summary>
+    /// Called by the minimap to draw LOD debug info. The native lodder isn't ported
+    /// to C# yet, so this is a no-op stub.
+    /// </summary>
+    public void EditDebugDraw(CanvasItem ci)
+    {
+        // _lodder.debug_draw_tree(ci) — not available without the native quad-tree LOD port
+    }
 }

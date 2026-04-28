@@ -27,7 +27,7 @@ public partial class HTImageFileCache : GodotObject
 	private int _currentCacheFileIndex = 0;
 	private int _cacheFileOffset = 0;
 
-	private Godot.Thread _savingThread;
+	private Godot.GodotThread _savingThread;
 	private List<Dictionary> _saveQueue = new();
 	private Mutex _saveQueueMutex = new();
 	private Semaphore _saveSemaphore = new();

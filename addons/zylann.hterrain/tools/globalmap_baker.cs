@@ -74,7 +74,7 @@ public partial class HTGlobalmapBaker : Node
 		}
 
 		_viewport = new SubViewport();
-		_viewport.Size = new Vector2(_viewportSize + 1, _viewportSize + 1);
+		_viewport.Size = new Vector2I(_viewportSize + 1, _viewportSize + 1);
 		_viewport.RenderTargetUpdateMode = SubViewport.UpdateModeEnum.Always;
 		_viewport.RenderTargetClearMode = SubViewport.ClearModeEnum.Always;
 		_viewport.World3D = new World3D();
@@ -105,89 +105,85 @@ public partial class HTGlobalmapBaker : Node
 	{
 		_viewport.QueueFree();
 		_viewport = null;
-		_plane = null;
-		_camera = null;
+		_plane    = null;
+		_camera   = null;
 	}
 
-	public void Bake(HTerrain terrain)
+	public override void _Process(double unusedDelta)
 	{
-		if (terrain == null)
+		if (!IsProcessing())
 			return;
 
-		var data = terrain.GetData();
-		if (data == null)
-			return;
+		if (_sectorIndex > 0)
+			GrabImage(_sectors[_sectorIndex - 1]);
 
-		_terrain = terrain;
-
-		var terrainSize = data.GetResolution();
-
-		if (_viewport == null)
+		if (_sectorIndex >= _sectors.Count)
 		{
-			SetupScene(terrainSize);
+			SetProcess(false);
+			Finish();
+			EmitSignal(SignalName.ProgressNotified,
+				new Godot.Collections.Dictionary { { "finished", true } });
 		}
-
-		var cw = terrainSize / _viewportSize;
-		var ch = terrainSize / _viewportSize;
-		for (int y = 0; y < ch; y++)
+		else
 		{
-			for (int x = 0; x < cw; x++)
+			SetupPass(_sectors[_sectorIndex]);
+			ReportProgress();
+			_sectorIndex++;
+		}
+	}
+
+	private void ReportProgress()
+	{
+		var sector = _sectors[_sectorIndex];
+		EmitSignal(SignalName.ProgressNotified,
+			new Godot.Collections.Dictionary
 			{
-				_sectors.Add(new Vector2(x, y));
-			}
-		}
-
-		var mat = _plane.MaterialOverride as ShaderMaterial;
-		_terrain.SetupGlobalmapMaterial(mat);
-
-		_sectorIndex = 0;
-		SetProcess(true);
+				{ "progress", (float)_sectorIndex / _sectors.Count },
+				{ "message", $"Calculating sector ({sector.X}, {sector.Y})" }
+			});
 	}
 
-	private void SetupScene(int terrainSize)
+	private void SetupPass(Vector2 sector)
 	{
-		if (_viewport != null)
-			return;
+		// Note: we implicitly take off-by-one pixels into account
+		var origin = sector * _viewportSize;
+		var center = origin + 0.5f * (Vector2)_viewport.Size;
 
-		_viewportSize = DefaultViewportSize;
-		while (_viewportSize > terrainSize)
-		{
-			_viewportSize /= 2;
-		}
-
-		_viewport = new SubViewport();
-		_viewport.Size = new Vector2(_viewportSize + 1, _viewportSize + 1);
-		_viewport.RenderTargetUpdateMode = SubViewport.UpdateModeEnum.Always;
-		_viewport.RenderTargetClearMode = SubViewport.ClearModeEnum.Always;
-		_viewport.World3D = new World3D();
-		_viewport.OwnWorld3D = true;
-		_viewport.DebugDraw = Viewport.DebugDrawEnum.Unshaded;
-
-		var mat = new ShaderMaterial();
-
-		_plane = new MeshInstance3D();
-		var planeRes = 4;
-		_plane.Mesh = HTerrainMesher.MakeFlatChunk(planeRes, planeRes, _viewportSize / planeRes, 0);
-		_plane.MaterialOverride = mat;
-		_viewport.AddChild(_plane);
-
-		_camera = new Camera3D();
-		_camera.Projection = Camera3D.ProjectionType.Orthogonal;
-		_camera.Size = _viewport.Size.X;
-		_camera.Near = 0.1f;
-		_camera.Far = 10.0f;
-		_camera.Current = true;
-		_camera.Rotation = new Vector3(Mathf.DegToRad(-90), 0, 0);
-		_viewport.AddChild(_camera);
-
-		AddChild(_viewport);
+		_camera.Position = new Vector3(center.X, 2.0f, center.Y);
+		_plane.Position  = new Vector3(origin.X, 0.0f, origin.Y);
 	}
 
-	private void CleanupScene()
+	private void GrabImage(Vector2 sector)
 	{
-		_viewport.QueueFree();
-		_viewport = null;
-		_plane = null;
-		_camera = null;
+		var src = _viewport.GetTexture().GetImage();
+
+		GD.Assert(_terrain != null);
+		var data = _terrain.GetData();
+		GD.Assert(data != null);
+
+		if (data.GetMapCount(HTerrainData.ChannelGlobalAlbedo) == 0)
+			data.EditAddMap(HTerrainData.ChannelGlobalAlbedo);
+
+		var dst = data.GetImage(HTerrainData.ChannelGlobalAlbedo);
+
+		src.Convert(dst.GetFormat());
+		var origin = new Vector2I((int)(sector.X * _viewportSize), (int)(sector.Y * _viewportSize));
+		dst.BlitRect(src, new Rect2I(0, 0, src.GetWidth(), src.GetHeight()), origin);
+	}
+
+	private void Finish()
+	{
+		GD.Assert(_terrain != null);
+		var data = _terrain.GetData();
+		GD.Assert(data != null);
+
+		var dst = data.GetImage(HTerrainData.ChannelGlobalAlbedo);
+		data.NotifyRegionChange(
+			new Rect2(0, 0, dst.GetWidth(), dst.GetHeight()),
+			HTerrainData.ChannelGlobalAlbedo);
+
+		EmitSignal(SignalName.PermanentChangePerformed, "Bake globalmap");
+		CleanupScene();
+		_terrain = null;
 	}
 }

@@ -4,10 +4,10 @@ using Godot;
 public partial class HTMinimapOverlay : Control
 {
 	[Export]
-	public Texture CursorTexture { get; set; }
+	public Texture2D CursorTexture { get; set; }
 
 	[Export]
-	public Texture OutOfRangeTexture { get; set; }
+	public Texture2D OutOfRangeTexture { get; set; }
 
 	private Sprite2D _sprite;
 

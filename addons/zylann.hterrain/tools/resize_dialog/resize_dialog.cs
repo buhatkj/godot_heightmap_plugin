@@ -33,7 +33,7 @@ public partial class HTResizeDialog : AcceptDialog
 	private Dictionary<Vector2, Button> _anchorButtonsGrid = new();
 	private ButtonGroup _anchorButtonGroup = null;
 	private int _selectedAnchor = AnchorTopLeft;
-	private HTLogger _logger;
+	private HTLoggerBase _logger;
 	private HTerrain _terrain = null;
 
 	public HTResizeDialog()
@@ -161,5 +161,28 @@ public partial class HTResizeDialog : AcceptDialog
 		var res = resolutions[_resolutionDropdown.GetSelectedId()];
 		var dir = AnchorDirs[_selectedAnchor];
 		Apply(res, stretch, new Vector2(dir[0], dir[1]));
+	}
+
+	private void OnCancelButtonPressed()
+	{
+		Hide();
+	}
+
+	private void Apply(int resolution, bool stretch, Vector2 anchor)
+	{
+		if (_terrain == null)
+		{
+			_logger.Error("Cannot apply resize, terrain is not set");
+			return;
+		}
+		var data = _terrain.GetData();
+		if (data == null)
+		{
+			_logger.Error("Cannot apply resize, terrain has no data");
+			return;
+		}
+		data.Resize(resolution, stretch, anchor);
+		data.NotifyFullChange();
+		EmitSignal(SignalName.PermanentChangePerformed, "Resize terrain");
 	}
 }

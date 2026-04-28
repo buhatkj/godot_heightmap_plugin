@@ -228,13 +228,13 @@ public partial class HTBrushEditor : Control
 
 	public void SetDisplayMode(int mode)
 	{
-		var showFlatten = mode == HTTerrainPainter.MODE_FLATTEN;
-		var showColor = mode == HTTerrainPainter.MODE_COLOR;
-		var showDensity = mode == HTTerrainPainter.MODE_DETAIL;
-		var showOpacity = mode != HTTerrainPainter.MODE_MASK;
-		var showHoles = mode == HTTerrainPainter.MODE_MASK;
+		var showFlatten = mode == HTTerrainPainter.ModeFlatten;
+		var showColor = mode == HTTerrainPainter.ModeColor;
+		var showDensity = mode == HTTerrainPainter.ModeDetail;
+		var showOpacity = mode != HTTerrainPainter.ModeMask;
+		var showHoles = mode == HTTerrainPainter.ModeMask;
 		var showSlopeLimit =
-			mode == HTTerrainPainter.MODE_SPLAT || mode == HTTerrainPainter.MODE_DETAIL;
+			mode == HTTerrainPainter.ModeSplat || mode == HTTerrainPainter.ModeDetail;
 
 		SetVisibilityOf(_opacityLabel, showOpacity);
 		SetVisibilityOf(_opacityControl, showOpacity);
@@ -269,7 +269,7 @@ public partial class HTBrushEditor : Control
 	{
 		if (_terrainPainter != null)
 		{
-			_terrainPainter.SetOpacity(_opacitySlider.Ratio);
+			_terrainPainter.SetOpacity((float)_opacitySlider.Ratio);
 		}
 	}
 
@@ -277,7 +277,7 @@ public partial class HTBrushEditor : Control
 	{
 		if (_terrainPainter != null)
 		{
-			_terrainPainter.SetFlattenHeight(v);
+			_terrainPainter.SetFlattenHeight((float)v);
 		}
 	}
 
@@ -293,7 +293,7 @@ public partial class HTBrushEditor : Control
 	{
 		if (_terrainPainter != null)
 		{
-			_terrainPainter.SetDetailDensity(v);
+			_terrainPainter.SetDetailDensity((float)v);
 		}
 	}
 

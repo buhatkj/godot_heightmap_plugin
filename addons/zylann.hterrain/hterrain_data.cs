@@ -26,6 +26,14 @@ public partial class HTerrainData : Resource
     public const int MinResolution     = 65;
     public const int DefaultResolution = 513;
 
+    // ── Bit-depth constants (used by importer) ─────────────────────────────────
+    public const int BitDepthUndefined = 0;
+    public const int BitDepth16        = 16;
+    public const int BitDepth32        = 32;
+
+    // ── Supported resolutions ──────────────────────────────────────────────────
+    public static readonly int[] SupportedResolutions = { 65, 129, 257, 513, 1025, 2049, 4097 };
+
     // ── File metadata ──────────────────────────────────────────────────────────
     public const string MetaExtension = "hterrain";
     public const string MetaFilename  = "data.hterrain";
@@ -327,6 +335,32 @@ public partial class HTerrainData : Resource
     }
 
     public void EditSetDisableApplyUndo(bool e) => _editDisableApplyUndo = e;
+
+    /// <summary>
+    /// No-op used as a placeholder do/undo action in UndoRedo for changes
+    /// that don't need specific undo data (e.g. resize, import).
+    /// </summary>
+    public void DummyFunction() { }
+
+    // Used for undoing full-terrain changes (ported from _edit_apply_maps_from_file_cache)
+    public void EditApplyMapsFromFileCache(HTImageFileCache imageFileCache, Godot.Collections.Dictionary mapIds)
+    {
+        if (_editDisableApplyUndo)
+            return;
+        foreach (var mapTypeVariant in mapIds.Keys)
+        {
+            int mapType = mapTypeVariant.As<int>();
+            int id = mapIds[mapTypeVariant].As<int>();
+            var srcIm = imageFileCache.LoadImage(id);
+            if (srcIm == null)
+                continue;
+            int index = 0;
+            var dstIm = GetImage(mapType, index);
+            var rect = new Rect2I(0, 0, srcIm.GetWidth(), srcIm.GetHeight());
+            dstIm.BlitRect(srcIm, rect, Vector2I.Zero);
+            NotifyRegionChange(new Rect2(0, 0, srcIm.GetWidth(), srcIm.GetHeight()), mapType, index);
+        }
+    }
 
     // ── Map management ─────────────────────────────────────────────────────────
     public int GetMapCount(int mapType)
@@ -745,6 +779,20 @@ public partial class HTerrainData : Resource
     }
 
     // ── Static helpers ─────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Given an arbitrary image size, returns the nearest valid terrain resolution
+    /// (power-of-two + 1, clamped to [MinResolution, MaxResolution]).
+    /// Mirrors GDScript's static get_adjusted_map_size().
+    /// </summary>
+    public static int GetAdjustedMapSize(int width, int height)
+    {
+        int wPo2 = HTUtil.NextPowerOfTwo(width  - 1) + 1;
+        int hPo2 = HTUtil.NextPowerOfTwo(height - 1) + 1;
+        int size = Mathf.Min(wPo2, hPo2);
+        return Mathf.Clamp(size, MinResolution, MaxResolution);
+    }
+
     public static Image.Format GetChannelFormat(int channel)
         => _mapTypes[channel].TextureFormat;
 

@@ -5,7 +5,7 @@ using Godot.Collections;
 [Tool]
 public partial class HTPreviewGenerator : EditorResourcePreviewGenerator
 {
-	private HTLogger _logger;
+	private readonly HTLoggerBase _logger;
 
 	public HTPreviewGenerator()
 	{
@@ -29,28 +29,53 @@ public partial class HTPreviewGenerator : EditorResourcePreviewGenerator
 		if (!path.EndsWith("." + HTerrainData.MetaExtension))
 			return null;
 
-				var dataDir = path.GetBaseDir();
-				var normalsFname = $"{HTerrainData.GetChannelName(HTerrainData.ChannelNormal)}.png";
-				var normalsPath = dataDir.PathJoin(normalsFname);
+		var dataDir = path.GetBaseDir();
+		var normalsFname = $"{HTerrainData.GetChannelName(HTerrainData.ChannelNormal)}.png";
+		var normalsPath = dataDir.PathJoin(normalsFname);
 
-				var normals = new Image();
-				var err = normals.Load(normalsPath);
-				if (err != Error.Ok)
-				{
-					logger.Error($"Could not load normal map at '{normalsPath}', error {err}");
-					return null;
-				}
+		var normals = new Image();
+		var err = normals.Load(ProjectSettings.GlobalizePath(normalsPath));
+		if (err != Error.Ok)
+		{
+			_logger.Error($"Could not load '{normalsPath}', error {HTErrors.GetMessage(err)}");
+			return null;
+		}
 
-				var globalFname = $"{HTerrainData.GetChannelName(HTerrainData.ChannelGlobalAlbedo)}.png";
-				var globalPath = dataDir.PathJoin(globalFname);
+		return GenerateInternal(normals, size);
+	}
 
-				var global = new Image();
-				var globalErr = global.Load(globalPath);
-				if (globalErr != Error.Ok)
-				{
-					logger.Error($"Could not load global map at '{globalPath}', error {globalErr}");
-					return null;
-				}
+	public override bool _Handles(string type)
+	{
+		return type == "Resource";
+	}
 
-				return new Godot.Collections.Array { normals, global };
+	private static Texture2D GenerateInternal(Image normals, Vector2I size)
+	{
+		var im = Image.Create(size.X, size.Y, false, Image.Format.Rgb8);
+		var lightDir = new Vector3(-1, -0.5f, -1).Normalized();
+
+		for (int y = 0; y < im.GetHeight(); y++)
+		{
+			for (int x = 0; x < im.GetWidth(); x++)
+			{
+				float fx = (float)x / im.GetWidth();
+				float fy = (float)(im.GetHeight() - y - 1) / im.GetHeight();
+				int mx = (int)(fx * normals.GetWidth());
+				int my = (int)(fy * normals.GetHeight());
+
+				var n = DecodeNormal(normals.GetPixel(mx, my));
+				float ndot = -n.Dot(lightDir);
+				float gs = Mathf.Clamp(0.5f * ndot + 0.5f, 0.0f, 1.0f);
+				var col = new Color(gs, gs, gs, 1.0f);
+				im.SetPixel(x, y, col);
 			}
+		}
+
+		return ImageTexture.CreateFromImage(im);
+	}
+
+	private static Vector3 DecodeNormal(Color c)
+	{
+		return new Vector3(2.0f * c.R - 1.0f, 2.0f * c.B - 1.0f, 2.0f * c.G - 1.0f);
+	}
+}

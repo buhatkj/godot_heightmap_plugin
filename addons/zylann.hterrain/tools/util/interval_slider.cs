@@ -161,32 +161,80 @@ public partial class HTIntervalSlider : Control
 		return (v - _minValue) / (_maxValue - _minValue);
 	}
 
-	private int _GetClosestIndex(float ratio)
+	private int GetClosestIndex(float ratio)
 	{
-		float distanceLow = Mathf.Abs(ratio - GetLowRatio());
+		float distanceLow  = Mathf.Abs(ratio - GetLowRatio());
 		float distanceHigh = Mathf.Abs(ratio - GetHighRatio());
-		if (distanceLow < distanceHigh)
-			return ValueLow;
-		return ValueHigh;
+		return distanceLow < distanceHigh ? ValueLow : ValueHigh;
+	}
+
+	private void SetFromPixel(float px)
+	{
+		float r = (px - FgMargin) / (Size.X - FgMargin * 2.0f);
+		int   i = GetClosestIndex(r);
+		float v = _RatioToValue(r);
+		SetValue(i, v, true);
+	}
+
+	public override void _GuiInput(InputEvent @event)
+	{
+		var mb = @event as InputEventMouseButton;
+		if (mb != null)
+		{
+			if (mb.Pressed)
+			{
+				if (mb.ButtonIndex == MouseButton.Left)
+				{
+					_grabbing = true;
+					SetFromPixel(mb.Position.X);
+				}
+			}
+			else
+			{
+				if (mb.ButtonIndex == MouseButton.Left)
+					_grabbing = false;
+			}
+			return;
 		}
 
-		private void _SetFromPixel(float px)
+		var mm = @event as InputEventMouseMotion;
+		if (mm != null)
 		{
-			float r = (px - FgMargin) / (Size.X - FgMargin * 2.0f);
-			int i = _GetIndexFromPixel(px);
-			SetValue(i);
-		}
-
-		private int _GetIndexFromPixel(float px)
-		{
-			return (int)Mathf.Floor((px - FgMargin) / (Size.X - FgMargin * 2.0f) * 10.0f);
-		}
-
-		private void SetValue(int value)
-		{
-			if (value < 0) value = 0;
-			if (value > 10) value = 10;
-			ValueLow = value;
-			if (ValueHigh <= ValueLow) ValueHigh = ValueLow + 1;
+			if (_grabbing)
+				SetFromPixel(mm.Position.X);
+			return;
 		}
 	}
+
+	public override void _Draw()
+	{
+		const int GrabberWidth       = 3;
+		const int BackgroundVMargin  = 0;
+		const int ForegroundMargin   = FgMargin;
+		var grabberColor    = new Color(0.8f, 0.8f, 0.8f);
+		var intervalColor   = new Color(0.4f, 0.4f, 0.4f);
+		var backgroundColor = new Color(0.1f, 0.1f, 0.1f);
+
+		var controlRect = new Rect2(Vector2.Zero, Size);
+
+		var bgRect = new Rect2(
+			controlRect.Position.X,
+			controlRect.Position.Y + BackgroundVMargin,
+			controlRect.Size.X,
+			controlRect.Size.Y - 2 * BackgroundVMargin);
+		DrawRect(bgRect, backgroundColor);
+
+		var fgRect   = controlRect.Grow(-ForegroundMargin);
+		float lowRatio  = GetLowRatio();
+		float highRatio = GetHighRatio();
+
+		float lowX  = fgRect.Position.X + lowRatio  * fgRect.Size.X;
+		float highX = fgRect.Position.X + highRatio * fgRect.Size.X;
+		DrawRect(new Rect2(lowX, fgRect.Position.Y, highX - lowX, fgRect.Size.Y), intervalColor);
+
+		lowX  = fgRect.Position.X + lowRatio  * (fgRect.Size.X - GrabberWidth);
+		highX = fgRect.Position.X + highRatio * (fgRect.Size.X - GrabberWidth);
+		foreach (float x in new float[] { lowX, highX })
+			DrawRect(new Rect2(x, fgRect.Position.Y, GrabberWidth, fgRect.Size.Y), grabberColor);
+	}
+}

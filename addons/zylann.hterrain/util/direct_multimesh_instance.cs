@@ -59,4 +59,9 @@ public partial class HTDirectMultimeshInstance : GodotObject
 		RenderingServer.Singleton.InstanceSetLayerMask(_multimeshInstance, (uint)mask);
 	}
 
-	public 
+	public void SetCastShadow(RenderingServer.ShadowCastingSetting castShadow)
+	{
+		RenderingServer.Singleton.InstanceGeometrySetCastShadowsSetting(
+			_multimeshInstance, castShadow);
+	}
+}

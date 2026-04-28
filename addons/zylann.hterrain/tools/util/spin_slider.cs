@@ -373,3 +373,83 @@ public partial class HTSpinSlider : Control
 					_pressing = false;
 					if (_grabbing)
 					{
+						_grabbing = false;
+						_SetFromPixel(mb.Position.X);
+					}
+					else
+					{
+						_ShowLineEdit();
+					}
+				}
+			}
+			return;
+		}
+
+		var mm = @event as InputEventMouseMotion;
+		if (mm != null)
+		{
+			if (_pressing && _pressPos.DistanceTo(mm.Position) > 2.0f)
+			{
+				_grabbing = true;
+			}
+			if (_grabbing)
+			{
+				_SetFromPixel(mm.Position.X);
+			}
+			return;
+		}
+	}
+
+	public override void _Draw()
+	{
+		if (_lineEdit.Visible)
+			return;
+
+		int backgroundVMargin = 0;
+		int foregroundMargin = FgMargin;
+		var intervalColor = new Color(0.4f, 0.4f, 0.4f);
+		var backgroundColor = new Color(0.1f, 0.1f, 0.1f);
+
+		var controlRect = new Rect2(Vector2.Zero, Size);
+
+		var bgRect = new Rect2(
+			controlRect.Position.X,
+			controlRect.Position.Y + backgroundVMargin,
+			controlRect.Size.X,
+			controlRect.Size.Y - 2 * backgroundVMargin);
+		DrawRect(bgRect, backgroundColor);
+
+		var fgRect = controlRect.Grow(-foregroundMargin);
+		// Clamping the ratio because the value can be allowed to exceed the slider's boundaries
+		float ratio = Mathf.Clamp(GetRatio(), 0.0f, 1.0f);
+		fgRect = new Rect2(fgRect.Position, new Vector2(fgRect.Size.X * ratio, fgRect.Size.Y));
+		DrawRect(fgRect, intervalColor);
+
+		string valueText = GetValue().ToString();
+
+		int dotPos = valueText.IndexOf('.');
+		if (dotPos != -1)
+		{
+			int decimalCount = valueText.Length - dotPos;
+			if (decimalCount > MaxDecimalsVisual)
+			{
+				valueText = valueText.Substring(0, dotPos + MaxDecimalsVisual + 1);
+			}
+		}
+
+		if (_centered)
+		{
+			string text = valueText;
+			if (_prefix != "") text = _prefix + " " + text;
+			if (_suffix != "") text = text + " " + _suffix;
+			_label.Text = text;
+		}
+		else
+		{
+			_label2.Text = _prefix;
+			string text = valueText;
+			if (_suffix != "") text = text + " " + _suffix;
+			_label.Text = text;
+		}
+	}
+}

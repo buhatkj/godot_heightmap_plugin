@@ -65,3 +65,25 @@ public partial class HTDirectMeshInstance : GodotObject
 		GD.Assert(_meshInstance != default);
 		RenderingServer.Singleton.InstanceSetMesh(_meshInstance, mesh);
 	}
+
+	public void SetMaterial(Material material)
+	{
+		GD.Assert(_meshInstance != default);
+		RenderingServer.Singleton.InstanceGeometrySetMaterialOverride(
+			_meshInstance, material != null ? material.GetRid() : default);
+		// Hold reference to prevent GC
+		_ = material;
+	}
+
+	public void SetVisible(bool visible)
+	{
+		GD.Assert(_meshInstance != default);
+		RenderingServer.Singleton.InstanceSetVisible(_meshInstance, visible);
+	}
+
+	public void SetAabb(Aabb aabb)
+	{
+		GD.Assert(_meshInstance != default);
+		RenderingServer.Singleton.InstanceSetCustomAabb(_meshInstance, aabb);
+	}
+}

@@ -224,4 +224,19 @@ public partial class HTerrainMesher : GodotObject
 
         return output.ToArray();
     }
+
+    public struct MeshSize
+    {
+        public int Vertices;
+        public int Triangles;
+    }
+
+    public static MeshSize GetMeshSize(int width, int height)
+    {
+        return new MeshSize
+        {
+            Vertices  = width * height,
+            Triangles = (width - 1) * (height - 1) * 2
+        };
+    }
 }

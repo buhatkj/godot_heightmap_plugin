@@ -7,12 +7,19 @@ public partial class HTBrush : Resource
 {
 	public const string SHAPES_DIR = "addons/zylann.hterrain/tools/brush/shapes";
 	public const string DEFAULT_BRUSH_TEXTURE_PATH = SHAPES_DIR + "/round2.exr";
+	// PascalCase aliases for C# convention
+	public const string DefaultBrushTexturePath = DEFAULT_BRUSH_TEXTURE_PATH;
 
 	// Reasonable size for sliders to be usable
-	public const int MIN_SIZE_FOR_SLIDERS = 2;
-	public const int MAX_SIZE_FOR_SLIDERS = 500;
-	public const int MIN_OPACITY_FOR_SLIDERS = 0;
-	public const int MAX_OPACITY_FOR_SLIDERS = 100;
+	public const int MIN_SIZE_FOR_SLIDERS     = 2;
+	public const int MAX_SIZE_FOR_SLIDERS     = 500;
+	public const int MIN_OPACITY_FOR_SLIDERS  = 0;
+	public const int MAX_OPACITY_FOR_SLIDERS  = 100;
+	// PascalCase aliases
+	public const int MinSizeForSliders        = MIN_SIZE_FOR_SLIDERS;
+	public const int MaxSizeForSliders        = MAX_SIZE_FOR_SLIDERS;
+	public const int MinOpacityForSliders     = MIN_OPACITY_FOR_SLIDERS;
+	public const int MaxOpacityForSliders     = MAX_OPACITY_FOR_SLIDERS;
 	// Absolute size limit. Terrains can't be larger than that, and it will be very slow to paint
 	public const int MAX_SIZE = 4000;
 

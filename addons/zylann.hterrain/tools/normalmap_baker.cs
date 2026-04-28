@@ -1,8 +1,9 @@
-D:\dev\github\godot_heightmap_plugin\addons\zylann.hterrain\tools\normalmap_baker.cs#L1-169
 using Godot;
 using Godot.Collections;
 
-
+// Bakes normals asynchronously in the editor as the heightmap gets modified.
+// It uses the heightmap texture to change the normalmap image, which is then uploaded like an edit.
+// This is probably not a nice method GPU-wise, but it's way faster than GDScript.
 [Tool]
 public partial class HTNormalmapBaker : Node
 {
@@ -21,9 +22,10 @@ public partial class HTNormalmapBaker : Node
 	{
 		System.Diagnostics.Debug.Assert(ViewportSize <= HTerrainData.MinResolution);
 		_viewport = new SubViewport();
-		_viewport.Size = new Vector2(ViewportSize + 2, ViewportSize + 2);
+		_viewport.Size = new Vector2I(ViewportSize + 2, ViewportSize + 2);
 		_viewport.RenderTargetUpdateMode = SubViewport.UpdateModeEnum.Disabled;
 		_viewport.RenderTargetClearMode = SubViewport.ClearModeEnum.Always;
+		// We only render 2D, but we don't want the parent world to interfere
 		_viewport.World3D = new World3D();
 		_viewport.OwnWorld3D = true;
 		AddChild(_viewport);
@@ -76,6 +78,7 @@ public partial class HTNormalmapBaker : Node
 
 	private void OnTerrainDataResolutionChanged()
 	{
+		// TODO Workaround issue https://github.com/godotengine/godot/issues/24463
 		_ci.QueueRedraw();
 	}
 
@@ -92,194 +95,80 @@ public partial class HTNormalmapBaker : Node
 		var maxPos = minPos + size + Vector2.One;
 		var tmin = (minPos / ViewportSize).Floor();
 		var tmax = (maxPos / ViewportSize).Ceil();
-		var ntx = res / ViewportSize;
+		int ntx = res / ViewportSize;
+		int nty = res / ViewportSize;
 
-		for (int x = tmin.X; x < tmax.X; x++)
+		tmin.X = Mathf.Clamp(tmin.X, 0, ntx);
+		tmin.Y = Mathf.Clamp(tmin.Y, 0, nty);
+		tmax.X = Mathf.Clamp(tmax.X, 0, ntx);
+		tmax.Y = Mathf.Clamp(tmax.Y, 0, nty);
+
+		for (int y = (int)tmin.Y; y < (int)tmax.Y; y++)
 		{
-			for (int y = tmin.Y; y < tmax.Y; y++)
+			for (int x = (int)tmin.X; x < (int)tmax.X; x++)
 			{
-				var key = new Vector2(x, y);
-				if (!_pendingTilesGrid.Has(key))
-				{
-					var tile = GetPendingTileData(key);
-					_pendingTilesGrid[key] = tile;
-					_pendingTilesQueue.Add(key);
-				}
+				RequestTile(new Vector2(x, y));
 			}
 		}
+	}
+
+	public void RequestTile(Vector2 tpos)
+	{
+		if (_pendingTilesGrid.ContainsKey(tpos))
+		{
+			var state = (int)_pendingTilesGrid[tpos];
+			if (state == StatePending)
+				return;
+		}
+		_pendingTilesGrid[tpos] = StatePending;
+		// push_front equivalent: insert at beginning
+		_pendingTilesQueue.Insert(0, tpos);
+		SetProcess(true);
+	}
+
+	public override void _Process(double unusedDelta)
+	{
+		// TODO because of https://github.com/godotengine/godot/issues/7894
+		if (!IsProcessing())
+			return;
+
+		if (_processingTile.HasValue && _terrainData != null)
+		{
+			var src = _viewport.GetTexture().GetImage();
+			var dst = _terrainData.GetImage(HTerrainData.ChannelNormal);
+
+			src.Convert(dst.GetFormat());
+			var pos = _processingTile.Value * ViewportSize;
+			int w = src.GetWidth() - 1;
+			int h = src.GetHeight() - 1;
+			dst.BlitRect(src, new Rect2I(1, 1, w, h), new Vector2I((int)pos.X, (int)pos.Y));
+			_terrainData.NotifyRegionChange(new Rect2(pos.X, pos.Y, w, h), HTerrainData.ChannelNormal);
+
+			if (_pendingTilesGrid.ContainsKey(_processingTile.Value) &&
+				(int)_pendingTilesGrid[_processingTile.Value] == StateProcessing)
+			{
+				_pendingTilesGrid.Remove(_processingTile.Value);
+			}
+			_processingTile = null;
+		}
 
 		if (_pendingTilesQueue.Count > 0)
 		{
-			var tile = _pendingTilesQueue.Pop();
-			var key = (Vector2)tile;
-			_processingTile = key;
-			SetProcess(true);
-			BakeTile(key);
-		}
-	}
-
-	private Dictionary GetPendingTileData(Vector2 key)
-	{
-		var data = new Dictionary();
-		var tile = _terrainData.GetTile(key);
-		if (tile == null)
-		{
-			data["error"] = "Tile not available";
+			// pop_back: get last element
+			var lastIndex = _pendingTilesQueue.Count - 1;
+			var tpos = (Vector2)_pendingTilesQueue[lastIndex];
+			_pendingTilesQueue.RemoveAt(lastIndex);
+			// The sprite will be much larger than the viewport due to the size of the heightmap.
+			// We move it around so the part inside the viewport will correspond to the tile.
+			_ci.Position = -ViewportSize * tpos + Vector2.One;
+			_viewport.RenderTargetUpdateMode = SubViewport.UpdateModeEnum.Once;
+			_processingTile = tpos;
+			_pendingTilesGrid[tpos] = StateProcessing;
 		}
 		else
-		{
-			var res = _terrainData.GetResolution();
-			data["tile"] = tile;
-			data["resolution"] = res;
-			data["x"] = key.X;
-			data["y"] = key.Y;
-		}
-		return data;
-	}
-
-	private void BakeTile(Vector2 key)
-	{
-		_viewport.ProcessMode = SubViewport.ProcessModeEnum.Always;
-		_ci.QueueFree();
-		_ci = new Sprite2D();
-		_ci.Centered = false;
-		_ci.Size = new Vector2(ViewportSize + 2, ViewportSize + 2);
-		_viewport.AddChild(_ci);
-
-		var tile = GetPendingTileData(key)["tile"] as Dictionary;
-		if (tile == null)
-			return;
-
-		var res = GetPendingTileData(key)["resolution"] as int;
-		if (res == null)
-			return;
-
-		var x = GetPendingTileData(key)["x"] as int;
-		var y = GetPendingTileData(key)["y"] as int;
-
-		var terrainData = _terrainData;
-
-		_viewport.World3D.Current = true;
-		_viewport.World3D.GetWorld().Pause();
-
-		var camera = new Camera3D();
-		camera.Projection = Camera3D.ProjectionType.Perspective;
-		camera.FOV = 50.0f;
-		camera.Near = 0.1f;
-		camera.Far = 1000.0f;
-		camera.Current = true;
-		camera.Rotation = new Vector3(Mathf.DegToRad(0), 0, 0);
-		var pos = new Vector3(res / 2.0f, 0.0f, 0.0f);
-		pos += new Vector3(x * res / 2.0f, y * res / 2.0f, 0.0f);
-		camera.Current = pos;
-		_viewport.World3D.AddChild(camera);
-
-		var terrain = new Terrain();
-		terrain.AddChannel(HTerrainData.ChannelHeight, terrainData, false, false);
-		terrain.AddChannel(HTerrainData.ChannelBump, terrainData, false, false);
-		terrain.AddChannel(HTerrainData.ChannelNormal, terrainData, false, false);
-		terrain.AddChannel(HTerrainData.ChannelAlpha, terrainData, false, false);
-		terrain.AddChannel(HTerrainData.ChannelRoughness, terrainData, false, false);
-		terrain.AddChannel(HTerrainData.ChannelDetail, terrainData, false, false);
-		terrain.AddChannel(HTerrainData.ChannelOcclusion, terrainData, false, false);
-		terrain.AddChannel(HTerrainData.ChannelColor, terrainData, false, false);
-
-		terrain.UpdateTransform();
-		terrain.UpdateLighting(4, new Vector3(-0.6f, -0.4f, 0.1f), new Vector3(0.1f, 0.8f, 0.2f));
-
-		var mesh = terrain.GenerateMesh();
-		if (mesh == null)
-		{
-			_viewport.World3D.Pause();
-			return;
-		}
-
-		var mat = new ShaderMaterial();
-		mat.Shader = GD.Load<Shader>("res://addons/zylann.hterrain/tools/bump2normal_tex.gdshader");
-		var normalTexture = new Texture2D(res, res, Texture2D.FlagsNormalMap, false, true);
-		mat.SetTexture(0, normalTexture);
-
-		_ci.Material = mat;
-		_ci.Draw();
-
-		_viewport.World3D.Pause();
-		SetProcess(false);
-		_ci.QueueFree();
-		_ci = null;
-	}
-
-	public void SetProcess(bool process)
-	{
-		SetProcess(process);
-	}
-
-	public void ProcessFrame()
-	{
-		if (_processingTile == null || !_pendingTilesGrid.Has(_processingTile))
 		{
 			SetProcess(false);
-			return;
 		}
-
-		var tile = _pendingTilesGrid[_processingTile];
-		_processingTile = null;
-
-		var x = GetPendingTileData(_processingTile)["x"] as int;
-		var y = GetPendingTileData(_processingTile)["y"] as int;
-
-		var key = new Vector2(x, y);
-		_pendingTilesGrid[key]["normal"] = _ci.Texture;
-	}
-
-	public override void _Process(double delta)
-	{
-		if (_processingTile != null)
-		{
-			_process();
-		}
-		else
-		{
-			ProcessFrame();
-		}
-	}
-
-	private void _process()
-	{
-		ProcessFrame();
-	}
-
-	private void _UpdateProcessingTile(Vector2 tile)
-	{
-		var key = tile;
-		_processingTile = key;
-	}
-
-	private void _QueueBakeTile(Vector2 key)
-	{
-		var tile = GetPendingTileData(key);
-		_pendingTilesGrid[key] = tile;
-		_pendingTilesQueue.Add(key);
-
-		if (_pendingTilesQueue.Count > 0)
-		{
-			var tileData = _pendingTilesQueue.Pop();
-			_processingTile = tileData;
-			BakeTile(tileData);
-		}
-	}
-
-	private void _OnTerrainDataMapChanged(int maptype, int index)
-	{
-		if (maptype == HTerrainData.ChannelHeight)
-		{
-			var texture = _terrainData.GetTexture(HTerrainData.ChannelHeight);
-			_ci.Texture = texture;
-		}
-	}
-
-	private void _OnTerrainDataResolutionChanged()
-	{
-		_ci.QueueRedraw();
 	}
 
 	public override void _ExitTree()
@@ -290,11 +179,14 @@ public partial class HTNormalmapBaker : Node
 	private void Cleanup()
 	{
 		if (_ci != null)
+		{
 			_ci.QueueFree();
-		_ci = null;
-
+			_ci = null;
+		}
 		if (_viewport != null)
+		{
 			_viewport.QueueFree();
-		_viewport = null;
+			_viewport = null;
+		}
 	}
 }

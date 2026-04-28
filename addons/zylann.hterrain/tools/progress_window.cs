@@ -20,11 +20,26 @@ public partial class HTProgressWindow : AcceptDialog
 	private void ShowProgress(string message, float progress)
 	{
 		Title = message;
-		_progressBar.Value = (int)(progress * 100);
+		_progressBar.Ratio = progress;
 	}
 
-	public void Cancel()
+	public void HandleProgress(Dictionary info)
 	{
-		Close();
+		if (info.ContainsKey("finished") && (bool)info["finished"])
+		{
+			Hide();
+		}
+		else
+		{
+			if (!Visible)
+				PopupCentered();
+
+			string message = "";
+			if (info.ContainsKey("message"))
+				message = (string)info["message"];
+
+			float progress = info.ContainsKey("progress") ? (float)info["progress"] : 0.0f;
+			ShowProgress(message, progress);
+		}
 	}
 }
