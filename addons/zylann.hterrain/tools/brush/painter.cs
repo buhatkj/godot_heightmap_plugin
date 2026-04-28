@@ -336,8 +336,8 @@ public partial class HTPainter : Node
 			int cy = (int)cpos.Y;
 			int x  = cx * cs;
 			int y  = cy * cs;
-			int w  = Mathf.Mini(cs, _image.GetWidth()  - x);
-			int h  = Mathf.Mini(cs, _image.GetHeight() - y);
+			int w  = Mathf.Min(cs, _image.GetWidth()  - x);
+			int h  = Mathf.Min(cs, _image.GetHeight() - y);
 
 			var rect        = new Rect2I(x, y, w, h);
 			var initialData = _image.GetRegion(rect);

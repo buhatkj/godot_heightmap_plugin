@@ -625,8 +625,8 @@ public partial class HTerrainDetailLayer : Node3D
 
     private void ProcessPendingUpdates(HTerrain terrain, Vector3 localViewerPos)
     {
-        long budget   = 1000;
-        long timeBef  = Time.GetTicksUsec();
+        ulong budget   = 1000;
+        ulong timeBef  = Time.GetTicksUsec();
 
         while (_pendingChunkUpdates.Count > 0)
         {

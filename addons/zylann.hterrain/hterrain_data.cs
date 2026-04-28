@@ -712,10 +712,10 @@ public partial class HTerrainData : Resource
         {
             var mapsData = new System.Collections.Generic.List<object>();
             foreach (var m in _maps[i])
-                mapsData.Add(new Dictionary<string, int> { { "id", m.Id } });
+                mapsData.Add(new System.Collections.Generic.Dictionary<string, int> { { "id", m.Id } });
             data.Add(mapsData);
         }
-        var root = new Dictionary<string, object> { { "version", MetaVersion }, { "maps", data } };
+        var root = new System.Collections.Generic.Dictionary<string, object> { { "version", MetaVersion }, { "maps", data } };
         string json = System.Text.Json.JsonSerializer.Serialize(root, new JsonSerializerOptions { WriteIndented = true });
         using var f = FileAccess.Open(path, FileAccess.ModeFlags.Write);
         f.StoreString(json);

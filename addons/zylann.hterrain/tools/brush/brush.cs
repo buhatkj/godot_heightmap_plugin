@@ -239,7 +239,7 @@ public partial class HTBrush : Resource
 			return false;
 		}
 		var now = Time.GetTicksMsec();
-		if ((now - _prevTimeMs) < _frequencyTimeMs)
+		if ((now - _prevTimeMs) < (ulong)_frequencyTimeMs)
 		{
 			return false;
 		}

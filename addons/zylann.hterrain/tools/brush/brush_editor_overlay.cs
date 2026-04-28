@@ -87,8 +87,8 @@ public partial class HTBrushEditorOverlay : Control
 
 	private void UpdateSize(float value)
 	{
-		var dist = (float)Mathf.Clampi((int)(value * BrushSizeFactor), (int)(MIN_UI_CIRCLE_SIZE * _dpiScale), (int)(MAX_UI_CIRCLE_SIZE * _dpiScale));
-		var uiSize = (float)Mathf.Clampi((int)dist, (int)(MIN_UI_CIRCLE_SIZE * _dpiScale), (int)(MAX_UI_CIRCLE_SIZE * _dpiScale));
+		var dist = (float)Mathf.Clamp((int)(value * BrushSizeFactor), (int)(MIN_UI_CIRCLE_SIZE * _dpiScale), (int)(MAX_UI_CIRCLE_SIZE * _dpiScale));
+		var uiSize = (float)Mathf.Clamp((int)dist, (int)(MIN_UI_CIRCLE_SIZE * _dpiScale), (int)(MAX_UI_CIRCLE_SIZE * _dpiScale));
 		_brushSizeBackground.Size = new Vector2(uiSize + _backgroundMargin, uiSize + _backgroundMargin);
 		_brushSizeBackground.Position = new Vector2(-((uiSize / 2) + (_backgroundMargin / 2)), -((uiSize / 2) + (_backgroundMargin / 2)));
 		_brushSizePreview.Size = new Vector2(uiSize, uiSize);
@@ -101,7 +101,7 @@ public partial class HTBrushEditorOverlay : Control
 		var reValue = Mathf.Abs(1.0f - _exponentialSlider.GetAsRatio()) * (MaxValue - MinValue);
 		reValue += MinValue;
 
-		_value = Mathf.Round(reValue);
+		_value = (float)Mathf.Round(reValue);
 		_valueLabel.Text = _value.ToString();
 	}
 
@@ -123,7 +123,7 @@ public partial class HTBrushEditorOverlay : Control
 
 		var uiSize = (_exponentialSlider.MinValue + _exponentialSlider.MaxValue) - _exponentialSlider.Value;
 
-		Position = new Vector2(Position.X - (uiSize / BrushSizeFactor), Position.Y);
+		Position = new Vector2( (float)(Position.X - (uiSize / BrushSizeFactor)), Position.Y);
 	}
 
 	private float GetMouseDistance()
