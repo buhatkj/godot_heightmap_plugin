@@ -81,8 +81,8 @@ public partial class HTDecal : Node3D
 
 	public void SetPosition(Vector3 pLocalPos)
 	{
-		GD.AssertMsg(_terrain != null, "Terrain must be set before setting position");
-		GD.AssertMsg(pLocalPos is Vector3, "Position must be Vector3");
+		GDCompat.AssertMsg(_terrain != null, "Terrain must be set before setting position");
+		GDCompat.AssertMsg(pLocalPos is Vector3, "Position must be Vector3");
 
 		// Set custom AABB (in local cells) because the decal is displaced by shader
 		var data = _terrain.GetData();
@@ -111,7 +111,7 @@ public partial class HTDecal : Node3D
 		if (heightmap == null)
 		{
 			// I do this for refcounting because heightmaps are large resources
-			_material.SetShaderParameter("u_terrain_heightmap", null);
+			_material.SetShaderParameter("u_terrain_heightmap", new Godot.Variant()); //want this to be a Nil type, but there doesnt asppear to be a way to actually do that.
 			_meshInstance.SetVisible(false);
 		}
 		else
@@ -121,7 +121,7 @@ public partial class HTDecal : Node3D
 		}
 	}
 
-	private Texture2D GetHeightmap()
+	private ImageTexture GetHeightmap()
 	{
 		var terrain = _terrain;
 		if (terrain == null)

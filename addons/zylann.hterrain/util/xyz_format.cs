@@ -81,7 +81,7 @@ public static class HTXYZFormat
 	public static void LoadHeightmap(FileAccess f, Image dstImage, HTXYZBounds bounds)
 	{
 		var dstFormat = dstImage.GetFormat();
-		GD.Assert(dstFormat == Image.Format.Rf || dstFormat == Image.Format.Rh);
+		GDCompat.Assert(dstFormat == Image.Format.Rf || dstFormat == Image.Format.Rh);
 
 		if (bounds == null)
 		{

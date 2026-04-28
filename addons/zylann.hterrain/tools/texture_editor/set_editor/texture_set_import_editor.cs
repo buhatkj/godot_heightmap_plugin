@@ -40,7 +40,7 @@ public partial class HTTextureSetImportEditor : AcceptDialog
         public Godot.Collections.Dictionary ImportFileData { get; set; }
         public Image Image { get; set; }
         public bool IsDefault { get; set; }
-        public Texture2D Texture { get; set; }
+        public ImageTexture Texture { get; set; }
         public TextureLayered TextureArray { get; set; }
     }
 
@@ -362,7 +362,7 @@ public partial class HTTextureSetImportEditor : AcceptDialog
         if (imPath.StartsWith("#") && imPath.Find(".") == -1)
         {
             var color = new Color(imPath);
-            im = Image.Create(4, 4, false, Image.Format.Rgba8);
+            im = Image.CreateEmpty(4, 4, false, Image.Format.Rgba8);
             im.Fill(color);
         }
         else
@@ -731,7 +731,7 @@ public partial class HTTextureSetImportEditor : AcceptDialog
         {
             foreach (var fd in filesData)
             {
-                var texture = GD.Load<Texture2D>(fd.Path);
+                var texture = GD.Load<ImageTexture>(fd.Path);
                 if (texture == null)
                 {
                     failedResourcePaths.Add(fd.Path);
@@ -830,7 +830,7 @@ public partial class HTTextureSetImportEditor : AcceptDialog
                 { "remap", new Godot.Collections.Dictionary
                     {
                         { "importer", "texture" },
-                        { "type", "CompressedTexture2D" }
+                        { "type", "CompressedImageTexture" }
                     }
                 },
                 { "deps", new Godot.Collections.Dictionary
@@ -925,7 +925,7 @@ public partial class HTTextureSetImportEditor : AcceptDialog
 
     private Image _AssembleTexarrayImages(Image[] images, Vector2I resolution)
     {
-        var atlas = Image.Create(resolution.X * images.Length, resolution.Y, false, Image.Format.Rgba8);
+        var atlas = Image.CreateEmpty(resolution.X * images.Length, resolution.Y, false, Image.Format.Rgba8);
         for (int index = 0; index < images.Length; index++)
         {
             var image = images[index];
@@ -998,7 +998,7 @@ public partial class HTTextureSetImportEditor : AcceptDialog
                     { "remap", new Godot.Collections.Dictionary
                         {
                             { "importer", "2d_array_texture" },
-                            { "type", "CompressedTexture2DArray" }
+                            { "type", "CompressedImageTextureArray" }
                         }
                     },
                     { "deps", new Godot.Collections.Dictionary

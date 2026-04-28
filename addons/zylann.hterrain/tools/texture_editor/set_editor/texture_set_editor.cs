@@ -241,7 +241,7 @@ public partial class HTTextureSetEditor : AcceptDialog
 
     private void _ClearPreviews()
     {
-        var emptyTexture = GD.Load<Texture2D>(EmptyTexturePath);
+        var emptyTexture = GD.Load<ImageTexture>(EmptyTexturePath);
         if (emptyTexture == null)
         {
             _logger.Error($"Failed to load empty texture {EmptyTexturePath}");
@@ -263,7 +263,7 @@ public partial class HTTextureSetEditor : AcceptDialog
         System.Diagnostics.Debug.Assert(slotIndex >= 0);
         System.Diagnostics.Debug.Assert(slotIndex < _textureSet.GetSlotsCount());
 
-        var emptyTexture = GD.Load<Texture2D>(EmptyTexturePath);
+        var emptyTexture = GD.Load<ImageTexture>(EmptyTexturePath);
         if (emptyTexture == null)
         {
             _logger.Error($"Failed to load empty texture {EmptyTexturePath}");
@@ -361,7 +361,7 @@ public partial class HTTextureSetEditor : AcceptDialog
             return;
 
         int slotIndex = selectedItems[0];
-        var textures = new List<Texture2D>();
+        var textures = new List<ImageTexture>();
         for (int type = 0; type < HTerrainTextureSet.TypeCount; type++)
         {
             textures.Add(_textureSet.GetTexture(slotIndex, type));
@@ -418,7 +418,7 @@ public partial class HTTextureSetEditor : AcceptDialog
         _OpenLoadTextureDialog(HTerrainTextureSet.TypeNormalRoughness);
     }
 
-    private void _SetTextureAction(int slotIndex, Texture2D texture, int type)
+    private void _SetTextureAction(int slotIndex, ImageTexture texture, int type)
     {
         var prevTexture = _textureSet.GetTexture(slotIndex, type);
 
@@ -483,7 +483,7 @@ public partial class HTTextureSetEditor : AcceptDialog
     private void _OnLoadTextureDialog_FileSelected(string fpath)
     {
         System.Diagnostics.Debug.Assert(_textureSet.GetMode() == HTerrainTextureSet.ModeTextures);
-        var texture = GD.Load<Texture2D>(fpath);
+        var texture = GD.Load<ImageTexture>(fpath);
         System.Diagnostics.Debug.Assert(texture != null);
         var selectedItems = _slotsList.GetSelectedItems();
         if (selectedItems.Count > 0)
@@ -605,10 +605,10 @@ public partial class HTTextureSetEditor : AcceptDialog
         if (mode == HTerrainTextureSet.ModeTextures)
         {
             int slotCount = textureSet.GetSlotsCount();
-            var typeTextures = new List<List<Texture2D>>();
+            var typeTextures = new List<List<ImageTexture>>();
             for (int type = 0; type < HTerrainTextureSet.TypeCount; type++)
             {
-                var textures = new List<Texture2D>();
+                var textures = new List<ImageTexture>();
                 for (int slotIndex = 0; slotIndex < slotCount; slotIndex++)
                 {
                     textures.Add(textureSet.GetTexture(slotIndex, type));

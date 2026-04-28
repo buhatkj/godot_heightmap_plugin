@@ -19,7 +19,7 @@ public partial class HTTextureEditor : Control
 	private HTerrain _terrain;
 	private HTerrainTextureSet _textureSet;
 	private bool _textureListNeedUpdate = false;
-	private Texture2D _emptyIcon;
+	private ImageTexture _emptyIcon;
 	private HTLoggerBase _logger;
 
 	public override void _Ready()
@@ -28,7 +28,7 @@ public partial class HTTextureEditor : Control
 		_texturesList = GetNode<HTTextureList>("TextureList");
 		_buttonsContainer = GetNode<HBoxContainer>("HBoxContainer");
 
-		_emptyIcon = GD.Load<Texture2D>(EmptyIconTexturePath);
+		_emptyIcon = GD.Load<ImageTexture>(EmptyIconTexturePath);
 		if (_emptyIcon == null)
 		{
 			_logger.Error($"Failed to load empty icon {EmptyIconTexturePath}");

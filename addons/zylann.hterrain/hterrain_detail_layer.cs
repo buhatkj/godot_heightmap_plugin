@@ -39,12 +39,12 @@ public partial class HTerrainDetailLayer : Node3D
     }
     private int _layerIndex = 0;
 
-    [Export] public Texture2D Texture
+    [Export] public ImageTexture Texture
     {
         get => _texture;
         set { _texture = value; _material?.SetShaderParameter("u_albedo_alpha", value); }
     }
-    private Texture2D _texture;
+    private ImageTexture _texture;
 
     [Export(PropertyHint.Range, "1.0,500.0")] public float ViewDistance
     {
@@ -283,8 +283,8 @@ public partial class HTerrainDetailLayer : Node3D
     }
 
     // ── Public API (compat) ────────────────────────────────────────────────────
-    public void SetTexture(Texture2D tex)  => Texture = tex;
-    public Texture2D GetTexture()          => Texture;
+    public void SetTexture(ImageTexture tex)  => Texture = tex;
+    public ImageTexture GetTexture()          => Texture;
     public void SetLayerIndex(int v)       => LayerIndex = v;
     public int  GetLayerIndex()            => LayerIndex;
     public void SetViewDistance(float v)   => ViewDistance = v;
@@ -488,7 +488,7 @@ public partial class HTerrainDetailLayer : Node3D
         _material.SetShaderParameter("u_view_distance",  _viewDistance);
         _material.SetShaderParameter("u_ambient_wind",   GetAmbientWindParams());
 
-        Texture2D heightTex = null, normalTex = null, detailTex = null, globalTex = null;
+        ImageTexture heightTex = null, normalTex = null, detailTex = null, globalTex = null;
         var data = terrain?.GetData();
         if (data != null && !data.IsLocked())
         {

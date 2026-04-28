@@ -12,7 +12,7 @@ public partial class HTPreviewGenerator : EditorResourcePreviewGenerator
 		_logger = HTLogger.GetFor(this);
 	}
 
-	public override Texture2D _Generate(Resource res, Vector2I size, Dictionary metadata)
+	public override ImageTexture _Generate(Resource res, Vector2I size, Dictionary metadata)
 	{
 		if (res == null || res is not HTerrainData terrainData)
 			return null;
@@ -24,7 +24,7 @@ public partial class HTPreviewGenerator : EditorResourcePreviewGenerator
 		return GenerateInternal(normalmap, size);
 	}
 
-	public override Texture2D _GenerateFromPath(string path, Vector2I size, Dictionary metadata)
+	public override ImageTexture _GenerateFromPath(string path, Vector2I size, Dictionary metadata)
 	{
 		if (!path.EndsWith("." + HTerrainData.MetaExtension))
 			return null;
@@ -49,9 +49,9 @@ public partial class HTPreviewGenerator : EditorResourcePreviewGenerator
 		return type == "Resource";
 	}
 
-	private static Texture2D GenerateInternal(Image normals, Vector2I size)
+	private static ImageTexture GenerateInternal(Image normals, Vector2I size)
 	{
-		var im = Image.Create(size.X, size.Y, false, Image.Format.Rgb8);
+		var im = Image.CreateEmpty(size.X, size.Y, false, Image.Format.Rgb8);
 		var lightDir = new Vector3(-1, -0.5f, -1).Normalized();
 
 		for (int y = 0; y < im.GetHeight(); y++)

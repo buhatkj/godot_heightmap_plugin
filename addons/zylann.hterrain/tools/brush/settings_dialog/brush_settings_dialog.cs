@@ -67,14 +67,14 @@ public partial class HTBrushSettingsDialog : AcceptDialog
 
 	public void SetBrush(HTBrush brush)
 	{
-		GD.AssertMsg(brush != null, "Brush must not be null");
+		GDCompat.AssertMsg(brush != null, "Brush must not be null");
 		_brush = brush;
 		UpdateControlsFromBrush();
 	}
 
 	public void SetupDialogs(Node baseControl)
 	{
-		GD.AssertMsg(_loadImageDialog == null, "Load image dialog must not be already created");
+		GDCompat.AssertMsg(_loadImageDialog == null, "Load image dialog must not be already created");
 		_loadImageDialog = HTEditorUtil.CreateOpenFileDialog();
 		_loadImageDialog.FileMode = EditorFileDialog.FileModeEnum.OpenFile;
 		_loadImageDialog.AddFilter("*.exr ; EXR files");
@@ -95,25 +95,25 @@ public partial class HTBrushSettingsDialog : AcceptDialog
 		}
 	}
 
-	private Texture2D[] GetShapesFromGui()
+	private ImageTexture[] GetShapesFromGui()
 	{
-		var shapes = new List<Texture2D>();
+		var shapes = new List<ImageTexture>();
 		for (int i = 0; i < _shapeList.GetItemCount(); i++)
 		{
 			var icon = _shapeList.GetItemIcon(i);
-			GD.AssertMsg(icon != null, "Icon must not be null");
+			GDCompat.AssertMsg(icon != null, "Icon must not be null");
 			shapes.Add(icon);
 		}
 		return shapes.ToArray();
 	}
 
-	private void UpdateShapesGui(Texture2D[] shapes)
+	private void UpdateShapesGui(ImageTexture[] shapes)
 	{
 		_shapeList.Clear();
 		foreach (var shape in shapes)
 		{
-			GD.AssertMsg(shape != null, "Shape must not be null");
-			GD.AssertMsg(shape is Texture2D, "Shape must be Texture2D");
+			GDCompat.AssertMsg(shape != null, "Shape must not be null");
+			GDCompat.AssertMsg(shape is ImageTexture, "Shape must be ImageTexture");
 			_shapeList.AddIconItem(shape);
 		}
 		UpdateShapeListButtons();
@@ -170,7 +170,7 @@ public partial class HTBrushSettingsDialog : AcceptDialog
 
 	private void OnLoadImageDialogFilesSelected(string[] fpaths)
 	{
-		var shapes = new List<Texture2D>(GetShapesFromGui());
+		var shapes = new List<ImageTexture>(GetShapesFromGui());
 
 		foreach (var fpath in fpaths)
 		{
@@ -200,7 +200,7 @@ public partial class HTBrushSettingsDialog : AcceptDialog
 			return;
 		}
 
-		var shapes = new List<Texture2D>(GetShapesFromGui());
+		var shapes = new List<ImageTexture>(GetShapesFromGui());
 		if (_loadImageIndex == -1 || _loadImageIndex >= shapes.Count)
 		{
 			// Add
@@ -209,7 +209,7 @@ public partial class HTBrushSettingsDialog : AcceptDialog
 		else
 		{
 			// Replace
-			GD.AssertMsg(_loadImageIndex >= 0, "Load image index must be >= 0");
+			GDCompat.AssertMsg(_loadImageIndex >= 0, "Load image index must be >= 0");
 			shapes[_loadImageIndex] = tex;
 		}
 

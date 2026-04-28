@@ -24,7 +24,7 @@ public static class HTPackedTextureUtil
 	/// </summary>
 	public static HTResult GenerateImage(Dictionary sources, int resolution, HTLoggerBase logger)
 	{
-		var image = Image.Create(resolution, resolution, true, Image.Format.Rgba8);
+		var image = Image.CreateEmpty(resolution, resolution, true, Image.Format.Rgba8);
 
 		bool flipNormalmapY = false;
 
@@ -47,7 +47,7 @@ public static class HTPackedTextureUtil
 			{
 				// Plain color
 				var col = new Color(srcPath);
-				srcImage = Image.Create(resolution, resolution, false, Image.Format.Rgba8);
+				srcImage = Image.CreateEmpty(resolution, resolution, false, Image.Format.Rgba8);
 				srcImage.Fill(col);
 			}
 			else

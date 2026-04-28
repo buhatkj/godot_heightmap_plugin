@@ -136,9 +136,9 @@ public partial class HTResizeDialog : AcceptDialog
 		}
 	}
 
-	private static Texture2D GetIcon(string name)
+	private static ImageTexture GetIcon(string name)
 	{
-		return GD.Load<Texture2D>("res://addons/zylann.hterrain/tools/icons/icon_" + name + ".svg");
+		return GD.Load<ImageTexture>("res://addons/zylann.hterrain/tools/icons/icon_" + name + ".svg");
 	}
 
 	private void SetAnchorControlActive(bool active)

@@ -121,7 +121,7 @@ public static class HTUtil
         var anch = anchor ?? new Vector2(-1, -1);
         if (width == src.GetWidth() && height == src.GetHeight())
             return src;
-        var im = Image.Create(width, height, false, src.GetFormat());
+        var im = Image.CreateEmpty(width, height, false, src.GetFormat());
         if (fillColor.HasValue)
             im.Fill(fillColor.Value);
         var p = GetCroppedImageParams(src.GetWidth(), src.GetHeight(), width, height, anch);

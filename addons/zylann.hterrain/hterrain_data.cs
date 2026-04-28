@@ -99,7 +99,7 @@ public partial class HTerrainData : Resource
     // ── Inner class: one map instance ─────────────────────────────────────────
     private class HtMap
     {
-        public Texture2D Texture;
+        public ImageTexture Texture;
         public Image     Image;
         public int       Id      = -1;
         public bool      Modified = true;
@@ -167,7 +167,7 @@ public partial class HTerrainData : Resource
 
                 if (im == null)
                 {
-                    im = Image.Create(_resolution, _resolution, false, GetChannelFormat(channel));
+                    im = Image.CreateEmpty(_resolution, _resolution, false, GetChannelFormat(channel));
                     var fill = GetMapDefaultFillColor(channel, index);
                     if (fill.HasValue) im.Fill(fill.Value);
                 }
@@ -175,7 +175,7 @@ public partial class HTerrainData : Resource
                 {
                     if (stretch && !_mapTypes[channel].Authored)
                     {
-                        im = Image.Create(_resolution, _resolution, false, GetChannelFormat(channel));
+                        im = Image.CreateEmpty(_resolution, _resolution, false, GetChannelFormat(channel));
                     }
                     else if (stretch)
                     {
@@ -183,7 +183,7 @@ public partial class HTerrainData : Resource
                         {
                             var floatHm = ConvertHeightmapToFloat(im, null);
                             floatHm.Resize(_resolution, _resolution);
-                            im = Image.Create(floatHm.GetWidth(), floatHm.GetHeight(), im.HasMipmaps(), im.GetFormat());
+                            im = Image.CreateEmpty(floatHm.GetWidth(), floatHm.GetHeight(), im.HasMipmaps(), im.GetFormat());
                             ConvertFloatHeightmapToRgb8(floatHm, im);
                         }
                         else
@@ -373,7 +373,7 @@ public partial class HTerrainData : Resource
         while (mapType >= _maps.Count) _maps.Add(new List<HtMap>());
         var maps  = _maps[mapType];
         var map   = new HtMap(GetFreeId(mapType));
-        map.Image = Image.Create(_resolution, _resolution, false, GetChannelFormat(mapType));
+        map.Image = Image.CreateEmpty(_resolution, _resolution, false, GetChannelFormat(mapType));
         int idx   = maps.Count;
         var def   = GetMapDefaultFillColor(mapType, idx);
         if (def.HasValue) map.Image.Fill(def.Value);
@@ -405,7 +405,7 @@ public partial class HTerrainData : Resource
     public Image GetImage(int mapType, int index = 0)
         => _maps[mapType][index].Image;
 
-    public Texture2D GetTexture(int mapType, int index = 0, bool writable = false)
+    public ImageTexture GetTexture(int mapType, int index = 0, bool writable = false)
     {
         var maps = _maps[mapType];
         var map  = maps[index];
@@ -463,7 +463,7 @@ public partial class HTerrainData : Resource
     {
         int cw = _resolution / VerticalBoundsChunkSize;
         int ch = _resolution / VerticalBoundsChunkSize;
-        _chunkedVerticalBounds = Image.Create(cw, ch, false, Image.Format.Rgf);
+        _chunkedVerticalBounds = Image.CreateEmpty(cw, ch, false, Image.Format.Rgf);
         InternalUpdateVerticalBounds(0, 0, _resolution - 1, _resolution - 1);
     }
 
@@ -666,7 +666,7 @@ public partial class HTerrainData : Resource
         }
 
         bool textureChanged = tex != map.Texture;
-        map.Texture = tex as Texture2D;
+        map.Texture = tex as ImageTexture;
 
         if (Engine.IsEditorHint() && mustLoadImageInEditor)
         {
@@ -845,7 +845,7 @@ public partial class HTerrainData : Resource
             return (Image)src.Duplicate();
         if (fmt == Image.Format.Rgb8)
         {
-            var im = Image.Create(src.GetWidth(), src.GetHeight(), false, Image.Format.Rf);
+            var im = Image.CreateEmpty(src.GetWidth(), src.GetHeight(), false, Image.Format.Rf);
             for (int y = 0; y < src.GetHeight(); y++)
                 for (int x = 0; x < src.GetWidth(); x++)
                 {
@@ -894,7 +894,7 @@ public partial class HTerrainData : Resource
 
     private static Image GetCroppedImage(Image src, int w, int h, Color? fill, Vector2 anchor)
     {
-        var dst = Image.Create(w, h, false, src.GetFormat());
+        var dst = Image.CreateEmpty(w, h, false, src.GetFormat());
         if (fill.HasValue) dst.Fill(fill.Value);
         dst.BlitRect(src, new Rect2I(0, 0, src.GetWidth(), src.GetHeight()), new Vector2I(0, 0));
         return dst;

@@ -33,11 +33,11 @@ public partial class HTTextureListItem : PanelContainer
 			var shaderMat = (ShaderMaterial)mat;
 			shaderMat.SetShaderParameter("u_texture_array", texture);
 			shaderMat.SetShaderParameter("u_index", textureLayer);
-			_textureRect.Texture = GD.Load<Texture2D>(DummyTexturePath);
+			_textureRect.Texture = GD.Load<ImageTexture>(DummyTexturePath);
 		}
 		else
 		{
-			_textureRect.Texture = texture as Texture2D;
+			_textureRect.Texture = texture as ImageTexture;
 			_textureRect.Material = null;
 		}
 	}

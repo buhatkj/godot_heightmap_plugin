@@ -15,10 +15,10 @@ public partial class HTGeneratorDialog : AcceptDialog
 	private HTInspector _inspector;
 	private HTTerrainPreview _preview;
 	private HTTextureGenerator _generator;
-	private Texture2D _dummyTexture;
+	private ImageTexture _dummyTexture;
 	private HTerrain _terrain;
 	private bool _applying = false;
-	private Texture2D[] _generatedTextures = new Texture2D[2];
+	private ImageTexture[] _generatedTextures = new Texture2D[2];
 	private bool _dialogVisible = false;
 	private Godot.Collections.Dictionary<int, string> _undoMapIds = new();
 	private HTImageFileCache _imageCache;
@@ -47,7 +47,7 @@ public partial class HTGeneratorDialog : AcceptDialog
 		}
 
 		_logger = HTLogger.GetFor(this);
-		_dummyTexture = GD.Load<Texture2D>("res://addons/zylann.hterrain/tools/icons/empty.png");
+		_dummyTexture = GD.Load<ImageTexture>("res://addons/zylann.hterrain/tools/icons/empty.png");
 
 		// Get references to UI elements
 		_inspector = GetNode<HTInspector>("VBoxContainer/Editor/Settings/Inspector");
@@ -221,7 +221,7 @@ public partial class HTGeneratorDialog : AcceptDialog
 		var sectors = new Godot.Collections.Array();
 		int terrainSize = 513;
 
-		Texture2D additiveHeightmap = null;
+		ImageTexture additiveHeightmap = null;
 
 		// For testing
 		if (!Engine.IsEditorHint() && _terrain == null)
@@ -249,7 +249,7 @@ public partial class HTGeneratorDialog : AcceptDialog
 			{
 				if (additiveHeightmap != null)
 				{
-					additiveHeightmap = additiveHeightmap.Duplicate() as Texture2D;
+					additiveHeightmap = additiveHeightmap.Duplicate() as ImageTexture;
 				}
 
 				previewScale = 1.0f;
@@ -496,11 +496,11 @@ public partial class HTGeneratorDialog : AcceptDialog
 		}
 		else
 		{
-			GD.AssertMsg(_terrain != null, "Terrain is null during apply");
+			GDCompat.AssertMsg(_terrain != null, "Terrain is null during apply");
 			var data = _terrain.GetData();
-			GD.AssertMsg(data != null, "Terrain data is null during apply");
+			GDCompat.AssertMsg(data != null, "Terrain data is null during apply");
 			var dst = data.GetImage(maptype);
-			GD.AssertMsg(dst != null, "Destination image is null during apply");
+			GDCompat.AssertMsg(dst != null, "Destination image is null during apply");
 
 			// Convert if necessary
 			if (image.GetFormat() != dst.GetFormat())
@@ -541,7 +541,7 @@ public partial class HTGeneratorDialog : AcceptDialog
 		}
 		_applying = false;
 
-		GD.AssertMsg(_terrain != null, "Terrain is null when completed");
+		GDCompat.AssertMsg(_terrain != null, "Terrain is null when completed");
 		var data = _terrain.GetData();
 		int resolution = data.GetResolution();
 		data.NotifyRegionChange(new Rect2(0, 0, resolution, resolution), HTerrainData.ChannelHeight);

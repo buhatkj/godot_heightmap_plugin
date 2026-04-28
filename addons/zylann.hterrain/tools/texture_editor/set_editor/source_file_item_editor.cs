@@ -37,13 +37,13 @@ public partial class HTSourceFileItemEditor : Control
 	{
 		if (tex == null)
 		{
-			_textureRect.Texture = GD.Load<Texture2D>(EmptyTexturePath);
+			_textureRect.Texture = GD.Load<ImageTexture>(EmptyTexturePath);
 			_textureRect.Material = null;
 			_isEmpty = true;
 		}
 		else
 		{
-			_textureRect.Texture = tex as Texture2D;
+			_textureRect.Texture = tex as ImageTexture;
 			_textureRect.Material = _material;
 			_isEmpty = false;
 		}

@@ -23,8 +23,8 @@ public partial class HTNormalmapBaker : Node
 		System.Diagnostics.Debug.Assert(ViewportSize <= HTerrainData.MinResolution);
 		_viewport = new SubViewport();
 		_viewport.Size = new Vector2I(ViewportSize + 2, ViewportSize + 2);
-		_viewport.RenderTargetUpdateMode = SubViewport.UpdateModeEnum.Disabled;
-		_viewport.RenderTargetClearMode = SubViewport.ClearModeEnum.Always;
+		_viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
+		_viewport.RenderTargetClearMode = SubViewport.ClearMode.Always;
 		// We only render 2D, but we don't want the parent world to interfere
 		_viewport.World3D = new World3D();
 		_viewport.OwnWorld3D = true;
@@ -161,7 +161,7 @@ public partial class HTNormalmapBaker : Node
 			// The sprite will be much larger than the viewport due to the size of the heightmap.
 			// We move it around so the part inside the viewport will correspond to the tile.
 			_ci.Position = -ViewportSize * tpos + Vector2.One;
-			_viewport.RenderTargetUpdateMode = SubViewport.UpdateModeEnum.Once;
+			_viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
 			_processingTile = tpos;
 			_pendingTilesGrid[tpos] = StateProcessing;
 		}

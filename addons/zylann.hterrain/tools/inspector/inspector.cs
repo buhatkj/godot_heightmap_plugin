@@ -499,7 +499,7 @@ public partial class HTInspector : Control
 
 	private void OnTextureSelected(string path, string key)
 	{
-		var tex = GD.Load<Texture2D>(path);
+		var tex = GD.Load<ImageTexture>(path);
 		if (tex == null)
 			return;
 		var ed = (HTInspectorEditor)_editors[key];

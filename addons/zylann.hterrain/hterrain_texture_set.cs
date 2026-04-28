@@ -32,7 +32,7 @@ public partial class HTerrainTextureSet : Resource
 
     // State
     private int _mode = ModeTextures;
-    // [type][slot] => Texture2D or TextureLayered
+    // [type][slot] => ImageTexture or TextureLayered
     private Godot.Collections.Array<Godot.Collections.Array> _textures = new()
     {
         new Godot.Collections.Array(),
@@ -106,23 +106,23 @@ public partial class HTerrainTextureSet : Resource
 
     public int GetTextureCount() => _textures[TypeAlbedoBump].Count;
 
-    public Texture2D GetTexture(int slotIndex, int groundTextureType)
+    public ImageTexture GetTexture(int slotIndex, int groundTextureType)
     {
         if (_mode == ModeTextureArrays) return null;
         if (_mode == ModeTextures)
         {
             var texs = _textures[groundTextureType];
             if (slotIndex >= texs.Count) return null;
-            return texs[slotIndex].As<Texture2D>();
+            return texs[slotIndex].As<ImageTexture>();
         }
         GD.PushError("Unknown HTerrainTextureSet mode");
         return null;
     }
 
-    public void SetTexture(int slotIndex, int groundTextureType, Texture2D texture)
+    public void SetTexture(int slotIndex, int groundTextureType, ImageTexture texture)
     {
         var texs = _textures[groundTextureType];
-        if (texs[slotIndex].As<Texture2D>() != texture)
+        if (texs[slotIndex].As<ImageTexture>() != texture)
         {
             texs[slotIndex] = texture;
             EmitChanged();

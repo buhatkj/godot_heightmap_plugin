@@ -65,7 +65,7 @@ public partial class HTTerrainPreview : SubViewportContainer
 		}
 	}
 
-	public void Setup(Texture2D heightsTexture, Texture2D normalsTexture)
+	public void Setup(ImageTexture heightsTexture, ImageTexture normalsTexture)
 	{
 		var terrainSize = heightsTexture.GetWidth();
 		var meshResolution = terrainSize / PreviewMeshLod;

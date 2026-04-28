@@ -27,12 +27,12 @@ public partial class HTPreviewScratchpad : Control
 		// Default so it doesn't crash when painting and can be tested
 		var defaultBrushTexture =
 			HTEditorUtil.LoadTexture(HTBrush.DEFAULT_BRUSH_TEXTURE_PATH, _logger);
-		_painter.GetBrush().SetShapes(new Texture2D[] { defaultBrushTexture });
+		_painter.GetBrush().SetShapes(new ImageTexture[] { defaultBrushTexture });
 	}
 
 	public void ResetImage()
 	{
-		var image = Image.Create((int)_textureRect.Size.X, (int)_textureRect.Size.Y, false, Image.Format.Rgb8);
+		var image = Image.CreateEmpty((int)_textureRect.Size.X, (int)_textureRect.Size.Y, false, Image.Format.Rgb8);
 		image.Fill(new Color(1, 1, 1));
 
 		var texture = ImageTexture.CreateFromImage(image);

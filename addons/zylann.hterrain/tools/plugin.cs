@@ -74,7 +74,7 @@ public partial class HTPlugin : EditorPlugin
 	{
 		_logger.Debug("HTerrain plugin Enter tree");
 
-		var dpiScale = GD.GetEditorInterface().GetEditorScale();
+		var dpiScale = GDCompat.GetEditorInterface().GetEditorScale();
 		_logger.Debug($"DPI scale: {dpiScale}");
 
 		// Register custom types
@@ -85,7 +85,7 @@ public partial class HTPlugin : EditorPlugin
 
 		// Preview generator
 		_previewGenerator = new HTPreviewGenerator();
-		GD.GetEditorInterface().GetResourcePreviewer().AddPreviewGenerator(_previewGenerator);
+		GDCompat.GetEditorInterface().GetResourcePreviewer().AddPreviewGenerator(_previewGenerator);
 
 		// Terrain painter
 		_terrainPainter = new HTTerrainPainter();
@@ -100,7 +100,7 @@ public partial class HTPlugin : EditorPlugin
 		// Image cache
 		_imageCache = new HTImageFileCache("user://temp_hterrain_image_cache");
 
-		var baseControl = GD.GetEditorInterface().GetBaseControl();
+		var baseControl = GDCompat.GetEditorInterface().GetBaseControl();
 
 		// Panel
 		_panel = GD.Load<PackedScene>("res://addons/zylann.hterrain/tools/panel.tscn").Instantiate<HTPanel>();
@@ -120,10 +120,10 @@ public partial class HTPlugin : EditorPlugin
 		// Toolbar
 		_toolbar = new HBoxContainer();
 		AddControlToContainer(EditorPlugin.EditorControls.Top, _toolbar);
-		_toolbar.Hide();
+		_toolbar.Hide(); 
 
-		// Menu
-		var menu = new MenuButton();
+        // Menu
+        var menu = new MenuButton();
 		menu.Text = "Terrain";
 		menu.GetPopupMenu().AddItem("Import maps...", MenuImportMaps);
 		menu.GetPopupMenu().AddItem("Generate...", MenuGenerate);
@@ -150,7 +150,7 @@ public partial class HTPlugin : EditorPlugin
 		_menuButton = menu;
 
 		// Brush mode icons and tooltips
-		var modeIcons = new Dictionary<int, Texture2D>
+		var modeIcons = new Dictionary<int, ImageTexture>
 		{
 			{ HTTerrainPainter.ModeRaise, LoadIcon("heightmap_raise") },
 			{ HTTerrainPainter.ModeLower, LoadIcon("heightmap_lower") },
@@ -272,7 +272,7 @@ public partial class HTPlugin : EditorPlugin
 		// Texture set import editor
 		_textureSetImportEditor = GD.Load<PackedScene>("res://addons/zylann.hterrain/tools/texture_editor/set_editor/texture_set_import_editor.tscn").Instantiate<HTTextureSetImportEditor>();
 		_textureSetImportEditor.SetUndoRedo(GetUndoRedo());
-		_textureSetImportEditor.SetEditorFileSystem(GD.GetEditorInterface().GetResourceFilesystem());
+		_textureSetImportEditor.SetEditorFileSystem(GDCompat.GetEditorInterface().GetResourceFilesystem());
 		HTUtil.ApplyDpiScale(_textureSetImportEditor, dpiScale);
 		baseControl.AddChild(_textureSetImportEditor);
 		_textureSetImportEditor.CallDeferred(HTTextureSetImportEditor.MethodName.SetupDialogs, baseControl);
@@ -329,7 +329,7 @@ public partial class HTPlugin : EditorPlugin
 		if (_textureSetImportEditor != null) _textureSetImportEditor.QueueFree();
 		_textureSetImportEditor = null;
 
-		GD.GetEditorInterface().GetResourcePreviewer().RemovePreviewGenerator(_previewGenerator);
+		GDCompat.GetEditorInterface().GetResourcePreviewer().RemovePreviewGenerator(_previewGenerator);
 		_previewGenerator = null;
 
 		// Clear image cache
@@ -566,7 +566,7 @@ public partial class HTPlugin : EditorPlugin
 		}
 	}
 
-	private Texture2D LoadIcon(string iconName)
+	private ImageTexture LoadIcon(string iconName)
 	{
 		return HTEditorUtil.LoadTexture($"res://addons/zylann.hterrain/tools/icons/icon_{iconName}.svg", _logger);
 	}
@@ -893,7 +893,7 @@ public partial class HTPlugin : EditorPlugin
 		mi.Mesh = mesh;
 		mi.Transform = _node.Transform;
 		_node.GetParent().AddChild(mi);
-		mi.SetOwner(GD.GetEditorInterface().GetEditedSceneRoot());
+		mi.SetOwner(GDCompat.GetEditorInterface().GetEditedSceneRoot());
 	}
 
 	private void OnPermanentChangePerformed(string pMessage)
@@ -957,13 +957,13 @@ public partial class HTPlugin : EditorPlugin
 		}
 
 		var selector = GD.Load<PackedScene>("res://addons/zylann.hterrain/tools/brush/brush_editor_overlay.tscn").Instantiate<HTBrushEditorOverlay>();
-		GD.GetEditorInterface().GetBaseControl().AddChild(selector);
+		GDCompat.GetEditorInterface().GetBaseControl().AddChild(selector);
 
 		selector.MinValue = pMinSize;
 		selector.MaxValue = pMaxSize;
 		selector.SetOverlayName(pActionName);
 		selector.SetBrushPreviewColor(pWidgetColor);
-		selector.ApplyDpiScale(GD.GetEditorInterface().GetEditorScale());
+		selector.ApplyDpiScale(GDCompat.GetEditorInterface().GetEditorScale());
 		selector.SetupStartPosition(_editorViewport.GetGlobalMousePosition(), pInitialValue);
 
 		_overlaySelector = selector;
@@ -991,7 +991,7 @@ public partial class HTPlugin : EditorPlugin
 
 	private SubViewportContainer GetEditorViewportContainer()
 	{
-		var viewportContainer = (Control)GD.GetEditorInterface().GetEditor3DViewport().GetParent().GetParent();
+		var viewportContainer = (Control)GDCompat.GetEditorInterface().GetEditor3DViewport().GetParent().GetParent();
 		var editorViewportContainer = viewportContainer.FindChildren("*", "SubViewportContainer", false, false);
 
 		if (editorViewportContainer.Count == 0)

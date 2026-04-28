@@ -34,7 +34,7 @@ public partial class HTTextureGenerator : Node
 	private TextureGeneratorViewport[] _viewports = new TextureGeneratorViewport[2];
 	private int _viewportIndex = 0;
 
-	private Texture2D _dummyTexture;
+	private ImageTexture _dummyTexture;
 	private bool _running = false;
 	private bool _rerun = false;
 
@@ -48,7 +48,7 @@ public partial class HTTextureGenerator : Node
 	public override void _Ready()
 	{
 		_logger = HTLogger.GetFor(this);
-		_dummyTexture = GD.Load<Texture2D>(DummyTexturePath);
+		_dummyTexture = GD.Load<ImageTexture>(DummyTexturePath);
 		if (_dummyTexture == null)
 		{
 			_logger.Error($"Failed to load dummy texture {DummyTexturePath}");
@@ -59,7 +59,7 @@ public partial class HTTextureGenerator : Node
 			var viewport = new SubViewport();
 			viewport.OwnWorld3D = true;
 			viewport.World3D = new World3D();
-			viewport.RenderTargetUpdateMode = SubViewport.UpdateModeEnum.Disabled;
+			viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
 			viewport.TransparentBg = true;
 			AddChild(viewport);
 
@@ -90,14 +90,14 @@ public partial class HTTextureGenerator : Node
 
 	public void AddPass(HTTextureGeneratorPass p)
 	{
-		GD.AssertMsg(_passes.IndexOf(p) == -1, "Pass already added");
-		GD.AssertMsg(p.Iterations > 0, "Pass iterations must be > 0");
+		GDCompat.AssertMsg(_passes.IndexOf(p) == -1, "Pass already added");
+		GDCompat.AssertMsg(p.Iterations > 0, "Pass iterations must be > 0");
 		_passes.Add(p);
 	}
 
 	public void AddOutput(Variant meta)
 	{
-		GD.AssertMsg(_passes.Count > 0, "No passes added");
+		GDCompat.AssertMsg(_passes.Count > 0, "No passes added");
 		var p = (HTTextureGeneratorPass)_passes[_passes.Count - 1];
 		p.Output = true;
 		p.Metadata = meta;
@@ -111,7 +111,7 @@ public partial class HTTextureGenerator : Node
 	/// </summary>
 	public void SetResolution(Vector2I res)
 	{
-		GD.AssertMsg(!_running, "Cannot set resolution while running");
+		GDCompat.AssertMsg(!_running, "Cannot set resolution while running");
 		_resolution = res;
 	}
 
@@ -123,18 +123,18 @@ public partial class HTTextureGenerator : Node
 	/// </summary>
 	public void SetOutputPadding(Godot.Collections.Array p)
 	{
-		GD.AssertMsg(p is Array, "Output padding must be an Array");
-		GD.AssertMsg(p.Count == 4, "Output padding must have 4 elements");
+		GDCompat.AssertMsg(p is Array, "Output padding must be an Array");
+		GDCompat.AssertMsg(p.Count == 4, "Output padding must have 4 elements");
 		foreach (var v in p)
 		{
-			GD.AssertMsg(v is int, "All padding values must be integers");
+			GDCompat.AssertMsg(v is int, "All padding values must be integers");
 		}
 		_outputPadding = p;
 	}
 
 	public void Run()
 	{
-		GD.AssertMsg(_passes.Count > 0, "No passes added");
+		GDCompat.AssertMsg(_passes.Count > 0, "No passes added");
 
 		if (_running)
 		{
@@ -144,8 +144,8 @@ public partial class HTTextureGenerator : Node
 
 		foreach (var vp in _viewports)
 		{
-			GD.AssertMsg(vp?.Viewport != null, "Viewport is null");
-			GD.AssertMsg(vp?.TextureRect != null, "TextureRect is null");
+			GDCompat.AssertMsg(vp?.Viewport != null, "Viewport is null");
+			GDCompat.AssertMsg(vp?.TextureRect != null, "TextureRect is null");
 		}
 
 		// Copy passes
@@ -185,14 +185,14 @@ public partial class HTTextureGenerator : Node
 		}
 
 		var firstVp = _viewports[_viewportIndex];
-		firstVp.Viewport.RenderTargetClearMode = SubViewport.ClearModeEnum.Once;
-		firstVp.Viewport.RenderTargetUpdateMode = SubViewport.UpdateModeEnum.Always;
+		firstVp.Viewport.RenderTargetClearMode = SubViewport.ClearMode.Once;
+		firstVp.Viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Always;
 
 		foreach (var vp in _viewports)
 		{
 			if (vp != firstVp)
 			{
-				vp.Viewport.RenderTargetUpdateMode = SubViewport.UpdateModeEnum.Disabled;
+				vp.Viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
 			}
 		}
 
@@ -238,7 +238,7 @@ public partial class HTTextureGenerator : Node
 				// Done
 				foreach (var vp in _viewports)
 				{
-					vp.Viewport.RenderTargetUpdateMode = SubViewport.UpdateModeEnum.Disabled;
+					vp.Viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
 				}
 				SetProcess(false);
 				return;
@@ -249,8 +249,8 @@ public partial class HTTextureGenerator : Node
 		var p = (HTTextureGeneratorPass)_runningPasses[_runningPassIndex];
 
 		var vp = _viewports[_viewportIndex];
-		vp.Viewport.RenderTargetUpdateMode = SubViewport.UpdateModeEnum.Always;
-		prevVp.Viewport.RenderTargetUpdateMode = SubViewport.UpdateModeEnum.Disabled;
+		vp.Viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Always;
+		prevVp.Viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
 
 		if (_runningIteration == 0)
 		{
@@ -333,7 +333,7 @@ public partial class HTTextureGenerator : Node
 
 		if (p.Clear)
 		{
-			vp.Viewport.RenderTargetClearMode = SubViewport.ClearModeEnum.Once;
+			vp.Viewport.RenderTargetClearMode = SubViewport.ClearMode.Once;
 		}
 	}
 
@@ -342,7 +342,7 @@ public partial class HTTextureGenerator : Node
 	/// </summary>
 	private void _SetupIteration(TextureGeneratorViewport vp, TextureGeneratorViewport prevVp)
 	{
-		GD.AssertMsg(vp != prevVp, "Viewports must be different");
+		GDCompat.AssertMsg(vp != prevVp, "Viewports must be different");
 		if (_shaderMaterial != null)
 		{
 			_shaderMaterial.SetShaderParameter("u_previous_pass", prevVp.Viewport.GetTexture());
@@ -375,7 +375,7 @@ public partial class HTTextureGenerator : Node
 		}
 		else
 		{
-			dst = Image.Create(
+			dst = Image.CreateEmpty(
 				_resolution.X + (int)_outputPadding[0] + (int)_outputPadding[1],
 				_resolution.Y + (int)_outputPadding[2] + (int)_outputPadding[3],
 				false,

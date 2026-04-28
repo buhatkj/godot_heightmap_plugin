@@ -55,7 +55,7 @@ public partial class HTPainter : Node
 	private float _brushScale = 1.0f;
 	private Vector2 _brushPosition;
 	private float _brushOpacity = 1.0f;
-	private Texture2D _brushTexture;
+	private ImageTexture _brushTexture;
 	private Vector2 _lastBrushPosition;
 	private ShaderMaterial _brushMaterial = new ShaderMaterial();
 	private ShaderMaterial _noBlendMaterial;
@@ -75,8 +75,8 @@ public partial class HTPainter : Node
 
 		_viewport = new SubViewport();
 		_viewport.Size = new Vector2I(_brushSize, _brushSize);
-		_viewport.RenderTargetUpdateMode = SubViewport.UpdateModeEnum.Once;
-		_viewport.RenderTargetClearMode = SubViewport.ClearModeEnum.Once;
+		_viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+		_viewport.RenderTargetClearMode = SubViewport.ClearMode.Once;
 		_viewport.TransparentBg = true;
 
 		// There is no "blend_disabled" option on standard CanvasItemMaterial...
@@ -104,7 +104,7 @@ public partial class HTPainter : Node
 
 	public void SetImage(Image image, ImageTexture texture)
 	{
-		GD.AssertMsg((image == null && texture == null) || (image != null && texture != null),
+		GDCompat.AssertMsg((image == null && texture == null) || (image != null && texture != null),
 			"Image and texture must both be null or both be non-null");
 		_image = image;
 		_texture = texture;
@@ -163,7 +163,7 @@ public partial class HTPainter : Node
 		return _brushOpacity;
 	}
 
-	public void SetBrushTexture(Texture2D texture)
+	public void SetBrushTexture(ImageTexture texture)
 	{
 		_viewportBrushSprite.Texture = texture;
 	}
@@ -178,7 +178,7 @@ public partial class HTPainter : Node
 
 	public void SetBrushShaderParam(string p, Variant v)
 	{
-		GD.AssertMsg(!System.Array.Exists(_API_SHADER_PARAMS, x => x == p),
+		GDCompat.AssertMsg(!System.Array.Exists(_API_SHADER_PARAMS, x => x == p),
 			"Cannot set API shader param via SetBrushShaderParam");
 		_modifiedShaderParams[p] = true;
 		_brushMaterial.SetShaderParameter(p, v);
@@ -209,8 +209,8 @@ public partial class HTPainter : Node
 
 		// Need to floor the position in case the brush has an odd size
 		var brushPos = (centerPos - (Vector2)_viewport.Size * 0.5f).Round();
-		_viewport.RenderTargetUpdateMode = SubViewport.UpdateModeEnum.Once;
-		_viewport.RenderTargetClearMode  = SubViewport.ClearModeEnum.Once;
+		_viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+		_viewport.RenderTargetClearMode  = SubViewport.ClearMode.Once;
 		_viewportBgSprite.Position = -brushPos;
 		_brushPosition = brushPos;
 		_cmdPaint = true;
@@ -261,14 +261,14 @@ public partial class HTPainter : Node
 			if (_image.GetFormat() == Image.Format.Rf)
 			{
 				// Reinterpret RGBA8 as RF
-				GD.Assert(viewportImage.GetFormat() == Image.Format.Rgba8);
+				GDCompat.Assert(viewportImage.GetFormat() == Image.Format.Rgba8);
 				viewportImage = Image.CreateFromData(
 					viewportImage.GetWidth(), viewportImage.GetHeight(),
 					false, Image.Format.Rf, viewportImage.GetData());
 			}
 			else if (_image.GetFormat() == Image.Format.Rh)
 			{
-				GD.Assert(viewportImage.GetFormat() == Image.Format.Rgba8);
+				GDCompat.Assert(viewportImage.GetFormat() == Image.Format.Rgba8);
 				viewportImage = Image.CreateFromData(
 					viewportImage.GetWidth(), viewportImage.GetHeight(),
 					false, Image.Format.Rf, viewportImage.GetData());

@@ -129,9 +129,9 @@ public static class HTEditorUtil
 	/// Tries to load a texture with the ResourceLoader, and if it fails, attempts
 	/// to load it manually as an ImageTexture.
 	/// </summary>
-	public static Texture2D LoadTexture(string path, HTLoggerBase logger)
+	public static ImageTexture LoadTexture(string path, HTLoggerBase logger)
 	{
-		Texture2D tex = GD.Load<Texture2D>(path);
+		ImageTexture tex = GD.Load<Texture2D>(path);
 		if (tex != null)
 		{
 			return tex;

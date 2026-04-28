@@ -123,14 +123,14 @@ public partial class HTMinimap : Control
 		var normalmap = data.GetTexture(HTerrainData.ChannelNormal);
 		SetIfChanged(_colorRect.Material as ShaderMaterial, "u_normalmap", normalmap);
 
-		Texture2D globalmap = null;
+		ImageTexture globalmap = null;
 		if (data.HasTexture(HTerrainData.ChannelGlobalAlbedo, 0))
 		{
 			globalmap = data.GetTexture(HTerrainData.ChannelGlobalAlbedo);
 		}
 		if (globalmap == null)
 		{
-			globalmap = GD.Load<Texture2D>(WhiteTexturePath);
+			globalmap = GD.Load<ImageTexture>(WhiteTexturePath);
 		}
 		SetIfChanged(_colorRect.Material as ShaderMaterial, "u_globalmap", globalmap);
 	}

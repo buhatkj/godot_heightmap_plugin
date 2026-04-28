@@ -32,13 +32,13 @@ public partial class HTDirectMeshInstance : GodotObject
 
 	public void EnterWorld(World3D world)
 	{
-		GD.Assert(_meshInstance != default);
+		GDCompat.Assert(_meshInstance != default);
 		RenderingServer.Singleton.InstanceSetScenario(_meshInstance, world.GetScenario());
 	}
 
 	public void ExitWorld()
 	{
-		GD.Assert(_meshInstance != default);
+		GDCompat.Assert(_meshInstance != default);
 		RenderingServer.Singleton.InstanceSetScenario(_meshInstance, default);
 	}
 
@@ -56,19 +56,19 @@ public partial class HTDirectMeshInstance : GodotObject
 
 	public void SetTransform(Transform3D worldTransform)
 	{
-		GD.Assert(_meshInstance != default);
+		GDCompat.Assert(_meshInstance != default);
 		RenderingServer.Singleton.InstanceSetTransform(_meshInstance, worldTransform);
 	}
 
 	public void SetMesh(Mesh mesh)
 	{
-		GD.Assert(_meshInstance != default);
+		GDCompat.Assert(_meshInstance != default);
 		RenderingServer.Singleton.InstanceSetMesh(_meshInstance, mesh);
 	}
 
 	public void SetMaterial(Material material)
 	{
-		GD.Assert(_meshInstance != default);
+		GDCompat.Assert(_meshInstance != default);
 		RenderingServer.Singleton.InstanceGeometrySetMaterialOverride(
 			_meshInstance, material != null ? material.GetRid() : default);
 		// Hold reference to prevent GC
@@ -77,13 +77,13 @@ public partial class HTDirectMeshInstance : GodotObject
 
 	public void SetVisible(bool visible)
 	{
-		GD.Assert(_meshInstance != default);
+		GDCompat.Assert(_meshInstance != default);
 		RenderingServer.Singleton.InstanceSetVisible(_meshInstance, visible);
 	}
 
 	public void SetAabb(Aabb aabb)
 	{
-		GD.Assert(_meshInstance != default);
+		GDCompat.Assert(_meshInstance != default);
 		RenderingServer.Singleton.InstanceSetCustomAabb(_meshInstance, aabb);
 	}
 }

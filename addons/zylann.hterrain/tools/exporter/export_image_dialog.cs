@@ -146,7 +146,7 @@ public partial class HTExportImageDialog : AcceptDialog
 		if (format == FormatPng8)
 		{
 			float hscale = 1.0f / (float)(heightMax - heightMin);
-			var im = Image.Create(srcHeightmap.GetWidth(), srcHeightmap.GetHeight(), false, Image.Format.L8);
+			var im = Image.CreateEmpty(srcHeightmap.GetWidth(), srcHeightmap.GetHeight(), false, Image.Format.L8);
 			for (int y = 0; y < srcHeightmap.GetHeight(); y++)
 			{
 				for (int x = 0; x < srcHeightmap.GetWidth(); x++)

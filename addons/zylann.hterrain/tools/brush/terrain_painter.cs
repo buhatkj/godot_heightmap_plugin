@@ -64,8 +64,8 @@ public partial class HTTerrainPainter : Node
 	public int     GetBrushSize()     => _brush.GetSize();
 	public void    SetBrushSize(int s) => _brush.SetSize(s);
 
-	public void SetBrushTexture(Texture2D texture)
-		=> _brush.SetShapes(new Texture2D[] { texture });
+	public void SetBrushTexture(ImageTexture texture)
+		=> _brush.SetShapes(new ImageTexture[] { texture });
 
 	public float GetOpacity()         => _brush.GetOpacity();
 	public void  SetOpacity(float o)  => _brush.SetOpacity(o);
@@ -103,7 +103,7 @@ public partial class HTTerrainPainter : Node
 
 	public void SetMode(int mode)
 	{
-		GD.Assert(mode >= 0 && mode < ModeCount);
+		GDCompat.Assert(mode >= 0 && mode < ModeCount);
 		_mode = mode;
 	}
 	public int GetMode() => _mode;
@@ -142,10 +142,10 @@ public partial class HTTerrainPainter : Node
 	/// </summary>
 	public GodotDict Commit()
 	{
-		GD.Assert(_terrain?.GetData() != null, "Terrain data must not be null");
+		GDCompat.Assert(_terrain?.GetData() != null, "Terrain data must not be null");
 		var terrainData = _terrain.GetData();
-		GD.Assert(!terrainData.IsLocked(), "Terrain data must not be locked");
-		GD.Assert(_modifiedMaps.Count > 0, "Must have modified maps after painting");
+		GDCompat.Assert(!terrainData.IsLocked(), "Terrain data must not be locked");
+		GDCompat.Assert(_modifiedMaps.Count > 0, "Must have modified maps after painting");
 
 		var changes         = new Godot.Collections.Array();
 		Godot.Collections.Array chunkPositions = null;
@@ -173,7 +173,7 @@ public partial class HTTerrainPainter : Node
 			}
 		}
 
-		GD.Assert(!HasModifiedChunks(), "commit() should have consumed all modified chunks");
+		GDCompat.Assert(!HasModifiedChunks(), "commit() should have consumed all modified chunks");
 
 		return new GodotDict
 		{
@@ -188,9 +188,9 @@ public partial class HTTerrainPainter : Node
 	/// </summary>
 	public bool PaintInput(Vector2 position, float pressure, bool shiftPressed)
 	{
-		GD.Assert(_terrain?.GetData() != null, "Terrain data must not be null");
+		GDCompat.Assert(_terrain?.GetData() != null, "Terrain data must not be null");
 		var data = _terrain.GetData();
-		GD.Assert(!data.IsLocked(), "Terrain data must not be locked");
+		GDCompat.Assert(!data.IsLocked(), "Terrain data must not be locked");
 
 		if (!_brush.ConfigurePaintInput(_painters, position, pressure))
 			return false;
@@ -245,7 +245,7 @@ public partial class HTTerrainPainter : Node
 				break;
 		}
 
-		GD.Assert(_modifiedMaps.Count > 0, "At least one map should be modified after paint");
+		GDCompat.Assert(_modifiedMaps.Count > 0, "At least one map should be modified after paint");
 		return true;
 	}
 
@@ -382,7 +382,7 @@ public partial class HTTerrainPainter : Node
 		int[] mapTypes = { HTerrainData.ChannelSplatIndex, HTerrainData.ChannelSplatWeight };
 		_modifiedMaps  = new List<ModifiedMap>();
 
-		var textures = new Texture2D[2];
+		var textures = new ImageTexture[2];
 		for (int mode = 0; mode < 2; mode++)
 			textures[mode] = data.GetTexture(mapTypes[mode], 0, true);
 
@@ -424,7 +424,7 @@ public partial class HTTerrainPainter : Node
 		else if (splatChannel == 3) sc.A = 1f;
 		splats[splatGroup] = sc;
 
-		var textures = new Texture2D[4];
+		var textures = new ImageTexture[4];
 		for (int i = 0; i < 4; i++)
 			textures[i] = data.GetTexture(HTerrainData.ChannelSplat, i, true);
 
@@ -443,7 +443,7 @@ public partial class HTTerrainPainter : Node
 				PainterIndex = i
 			});
 
-			var otherSplatmaps = new List<Texture2D>();
+			var otherSplatmaps = new List<ImageTexture>();
 			for (int j = 0; j < 4; j++)
 				if (j != i) otherSplatmaps.Add(textures[j]);
 
@@ -521,7 +521,7 @@ public partial class HTTerrainPainter : Node
 		p.PaintInput(position);
 	}
 
-	private void SetSlopeLimitShaderParams(HTPainter p, Texture2D heightmapTexture)
+	private void SetSlopeLimitShaderParams(HTPainter p, ImageTexture heightmapTexture)
 	{
 		p.SetBrushShaderParam("u_normal_min_y", Mathf.Cos(_slopeLimitHighAngle));
 		p.SetBrushShaderParam("u_normal_max_y", Mathf.Cos(_slopeLimitLowAngle) + 0.001f);

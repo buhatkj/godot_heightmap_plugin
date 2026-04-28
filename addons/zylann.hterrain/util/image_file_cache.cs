@@ -35,7 +35,7 @@ public partial class HTImageFileCache : GodotObject
 
 	public HTImageFileCache(string cacheDir)
 	{
-		GD.Assert(cacheDir != "");
+		GDCompat.Assert(cacheDir != "");
 		_cacheDir = cacheDir;
 
 		var rng = new RandomNumberGenerator();
@@ -60,7 +60,7 @@ public partial class HTImageFileCache : GodotObject
 		_saveThreadRunning = true;
 		if (UseThread)
 		{
-			_savingThread = new Godot.Thread();
+			_savingThread = new Godot.GodotThread();
 			_savingThread.Start(Callable.From(SaveThreadFunc));
 		}
 	}
@@ -96,7 +96,7 @@ public partial class HTImageFileCache : GodotObject
 
 	public int SaveImage(Image im)
 	{
-		GD.Assert(im != null);
+		GDCompat.Assert(im != null);
 		if (im.DetectAlpha() == Image.AlphaMode.Blend)
 		{
 			_logger.Error("Caching an image with mipmaps, this isn't supported");
@@ -204,11 +204,11 @@ public partial class HTImageFileCache : GodotObject
 			return null;
 		}
 
-		f.Seek((long)info["data_offset"]);
+		f.Seek((ulong)info["data_offset"]);
 		Image im = ReadImage(f);
 		f = null;
 
-		GD.Assert(im != null);
+		GDCompat.Assert(im != null);
 		return im;
 	}
 
@@ -289,7 +289,7 @@ public partial class HTImageFileCache : GodotObject
 					}
 				}
 
-				f.Seek((long)item["data_offset"]);
+				f.Seek((ulong)item["data_offset"]);
 				WriteImage(f, (Image)item["image"]);
 				CallDeferred(MethodName.OnImageSaved, item);
 			}
@@ -312,6 +312,6 @@ public partial class HTImageFileCache : GodotObject
 	{
 		_logger.Debug($"Saved {item["path"]}");
 		item["saved"] = true;
-		item["image"] = null;
+		item["image"] = new Godot.Variant(); //This was a null???
 	}
 }

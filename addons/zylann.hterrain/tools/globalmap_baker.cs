@@ -75,8 +75,8 @@ public partial class HTGlobalmapBaker : Node
 
 		_viewport = new SubViewport();
 		_viewport.Size = new Vector2I(_viewportSize + 1, _viewportSize + 1);
-		_viewport.RenderTargetUpdateMode = SubViewport.UpdateModeEnum.Always;
-		_viewport.RenderTargetClearMode = SubViewport.ClearModeEnum.Always;
+		_viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Always;
+		_viewport.RenderTargetClearMode = SubViewport.ClearMode.Always;
 		_viewport.World3D = new World3D();
 		_viewport.OwnWorld3D = true;
 		_viewport.DebugDraw = Viewport.DebugDrawEnum.Unshaded;
@@ -157,9 +157,9 @@ public partial class HTGlobalmapBaker : Node
 	{
 		var src = _viewport.GetTexture().GetImage();
 
-		GD.Assert(_terrain != null);
+		GDCompat.Assert(_terrain != null);
 		var data = _terrain.GetData();
-		GD.Assert(data != null);
+		GDCompat.Assert(data != null);
 
 		if (data.GetMapCount(HTerrainData.ChannelGlobalAlbedo) == 0)
 			data.EditAddMap(HTerrainData.ChannelGlobalAlbedo);
@@ -173,9 +173,9 @@ public partial class HTGlobalmapBaker : Node
 
 	private void Finish()
 	{
-		GD.Assert(_terrain != null);
+		GDCompat.Assert(_terrain != null);
 		var data = _terrain.GetData();
-		GD.Assert(data != null);
+		GDCompat.Assert(data != null);
 
 		var dst = data.GetImage(HTerrainData.ChannelGlobalAlbedo);
 		data.NotifyRegionChange(

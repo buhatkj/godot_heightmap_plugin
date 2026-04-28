@@ -105,7 +105,7 @@ public partial class HTIntervalSlider : Control
 				minValue = _values[ValueLow];
 				break;
 			default:
-				GD.AssertMsg(false, "Invalid interval slider index");
+				GDCompat.AssertMsg(false, "Invalid interval slider index");
 				return;
 		}
 
